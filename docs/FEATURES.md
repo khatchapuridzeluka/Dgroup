@@ -1,0 +1,78 @@
+# Features
+
+What each page does and the rules behind its figures. Every total here comes from the records; none is typed or stored.
+
+## Everywhere
+
+- **Adding.** "შექმნა" in the header or the key `C` opens one window for everything: an expense, a buyer's payment, a sale or reservation, a unit, money of a partner or bank, a planned cost, a calculation. With "კიდევ ერთის დამატება" it stays open for the next one.
+- **Changing in place.** A cell becomes a field with a click, `Enter`, `F2` or simply typing. `Enter` saves and goes down, `Tab` saves and goes on, `Escape` keeps the old value, the arrow keys walk from cell to cell.
+- **Amounts** may be sums: `12*35+100`. Spaces, thousands separators and the comma of the Georgian keyboard are understood. **Dates** may be short: `7` is this month, `7.12` this year; the arrow keys move a day.
+- **Deleting** happens at once and the message offers to undo it. A buyer with payments, a partner with entries, a category and a project ask first and say what goes with them. Everything deleted can be brought back from the history.
+- **Search** (`Ctrl+K`) finds pages, units by number, buyers by name or phone, expenses, and things to add.
+- **Live.** A change appears in every open window without a refresh; its row is yellow for a moment and the others see who did what. Without a connection the header says so, nothing typed is lost, and it reconnects by itself.
+- **Language.** Georgian, with English in the header. The choice is kept in the browser.
+- **Phone.** Every page works at phone width; long tables become lists that open with a tap.
+
+## Overview
+
+The key figures first: what is sold, received and still to receive, what is spent in both currencies, and the free apartments. Each leads to its page.
+
+- **Money per month:** spent and received side by side, in dollars at the rate of each day, per year or for everything, also as a table. A press on a month opens its expenses. Payments without a date cannot be in a month; the page says how many there are and leads to them.
+- **Building:** every floor with its units as wide as their area. The bar at the bottom of a sold unit is the paid share.
+- **Where the money went:** the largest categories; a press opens their expenses.
+
+## Expenses
+
+- **The first row** is always ready: name, `Enter`, next. The date stays, because people enter a whole day at once. The name field offers what was used before. The category is the one the name had last; a new name gets a guess from its words, and it can always be chosen. The amount goes into the ₾ or the $ column, as in the workbook.
+- **Paste from Excel:** rows copied from the journal, whole or only names and amounts. They are shown as they were understood before anything is saved. Rows that look like a buyer's money are not selected, because they belong to the sales, and rows without a name are named.
+- **Several at once:** the category, the kind, the date, or delete.
+- **Construction and other** are the two kinds of the workbook's columns.
+- **Filters:** words or an amount, period, category, kind, currency. They are in the address, so a filtered list can be linked. The totals, the charts and the Excel download follow the filters.
+- **Two views,** list and analytics (ანალიტიკა), with the same filters. Analytics shows the spending per month with its average, the running total, year against year, categories by month, the largest categories, companies and names, construction against other, and the largest single expenses, in ₾ or $. A press on a month, category or company filters the rest, and a second press takes it back; a press on a name or a category in a month opens the list.
+- **"გამეორება"** (repeat) opens the same expense with today's date.
+
+## Units
+
+- **Status** comes from the deal: no deal is free, a sale is sold, a reservation is reserved, a barter is barter.
+- **Price:** a free unit has a list price; a sold one shows the price of its deal. Dollars per square metre are calculated.
+- **Analytics** (ანალიტიკა), per type of unit: what is received, still owed and possible from the free units; status and price per square metre by floor and by size; every unit as a dot by size and price; the largest debts. A press on a dot or a debt opens the unit.
+- **New prices:** one price per square metre for all free units, for one type or one floor. The window shows how many change and the difference before it is done. Sold units never change.
+- **Details** open beside the page: the unit, its buyer and every payment, all of which can be changed there.
+
+## Sales
+
+- **Buyers:** search by name, phone or unit; who still owes and how much, the largest debt first when wanted. Price, name and phone are changed in place.
+- **Paid and remaining** are the sum of the payments. A difference of up to $5 is a rounding difference, and the deal counts as paid.
+- **Payments:** all of them, newest first, with a row to enter the next one for any buyer. "მხოლოდ თარიღის გარეშე" shows the imported payments that still need a date.
+- **Analytics** (ანალიტიკა): money received per month, how many sales are paid how far, every debt with the buyer's last dated payment, progress to the bank target, and sales with and without a mortgage or registration. A press on a buyer opens the sale.
+- **Bank:** what of each sale went through the bank and what still has to, against the target in Settings.
+- **Utilities and VAT:** the fee each buyer pays and whether it is paid; the amounts the VAT is and is not paid on.
+
+## Partners and bank
+
+- One sheet per partner, bank or lender: money put in, returned, and interest, in dollars or lari, with a date or without.
+- **Balance** is what was put in minus what was returned. Interest is separate.
+- **Expected profit** = signed sales + the value of everything free − costs. The price of the free space can be tried with the slider. It is shown twice: with what is spent until today (without interest and money given to partners, with the interest paid as its own line) and with the budget. With a share in percent each partner sees their part.
+
+## Budget
+
+Planned costs with their status. With search words, separated by commas, the expenses that contain them count as spent on that cost. When more is spent than planned, the row says by how much.
+
+## Calculations
+
+Small sums with a title, lines and a total, in lari or dollars. A line below zero is subtracted.
+
+## History
+
+Every change with who, when, the old and the new value, filtered by kind and action. Deleted records have a button that brings them back; it is refused when the place is taken, for example when the unit has a new buyer.
+
+## Excel
+
+- **Import:** the company's workbook becomes a new project. First the page shows what was found, every total of the workbook next to the total here, and everything that was corrected or left out with its cell. Nothing is saved before it is confirmed. [How the workbook is read](EXCEL.md).
+- **Download:** the whole project as one workbook, or the filtered expenses.
+
+## Settings
+
+- The project's name, address, company and codes.
+- **Dollar rate:** the National Bank's official rate, fetched once for each day that needs it. An expense or a partner's money is converted at the rate of its own day; plans and amounts without a date at the newest one. The reserve rate in Settings is only used while no bank rate is known.
+- **Categories:** name, colour and kind. A financing category (interest, money given to partners) is money spent but not a cost of the building. Deleting a category moves its expenses to another.

@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@import "@fontsource/firago/400.css";
+@import "@fontsource/firago/500.css";
+@import "@fontsource/firago/600.css";
+@import "@fontsource/firago/700.css";
+@import "@fontsource-variable/noto-sans-georgian";
+
+/*
+  Design language: the workbook, but alive. Jira's shell and colours: dark blue text on white, hairlines instead of
+  floating cards, one blue for what can be pressed or is selected. Colour otherwise only says a state: green is free or
+  received, yellow is reserved, purple is barter, red is a deletion. FiraGO for all text and numbers.
+*/
+@theme {
+  --font-sans: "FiraGO", "Noto Sans Georgian Variable", "Segoe UI", system-ui, sans-serif;
+
+  --color-ink: #172b4d;
+  --color-subtle: #44546f;
+  --color-faint: #626f86;
+  --color-line: #dcdfe4;
+  --color-field: #8590a2;
+  --color-sunken: #f7f8f9;
+  --color-neutral: #f1f2f4;
+  --color-neutral-strong: #dcdfe4;
+
+  --color-brand: #0c66e4;
+  --color-brand-strong: #0055cc;
+  --color-brand-deep: #09326c;
+  --color-brand-tint: #e9f2ff;
+  --color-brand-soft: #cce0ff;
+  --color-focus: #388bff;
+
+  --color-good: #22a06b;
+  --color-good-ink: #216e4e;
+  --color-good-tint: #dcfff1;
+  --color-good-soft: #baf3db;
+
+  --color-warn: #cf9f02;
+  --color-warn-ink: #7f5f01;
+  --color-warn-tint: #fff7d6;
+  --color-warn-soft: #f8e6a0;
+
+  --color-bad: #c9372c;
+  --color-bad-ink: #ae2e24;
+  --color-bad-tint: #ffeceb;
+  --color-bad-soft: #ffd5d2;
+
+  --color-barter: #8270db;
+  --color-barter-ink: #5e4db2;
+  --color-barter-tint: #f3f0ff;
+  --color-barter-soft: #dfd8fd;
+
+  --shadow-raised: 0 1px 1px rgb(9 30 66 / 0.25), 0 0 1px rgb(9 30 66 / 0.31);
+  --shadow-overlay: 0 8px 12px rgb(9 30 66 / 0.15), 0 0 1px rgb(9 30 66 / 0.31);
+
+  --animate-appear: appear 140ms ease-out backwards;
+  --animate-dialog: dialog 180ms cubic-bezier(0.15, 1, 0.3, 1) backwards;
+  --animate-panel: panel 220ms cubic-bezier(0.15, 1, 0.3, 1) backwards;
+  --animate-flag: flag 260ms cubic-bezier(0.15, 1, 0.3, 1) backwards;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes dialog {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes panel {
+  from { transform: translateX(40px); opacity: 0; }
+}
+@keyframes flag {
+  from { opacity: 0; transform: translateX(-24px); }
+}
+@keyframes changed {
+  from { background-color: var(--color-warn-soft); }
+}
+@keyframes placeholder {
+  50% { opacity: 0.45; }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-white font-sans text-sm leading-5 text-ink antialiased;
+  }
+
+  ::selection {
+    background: var(--color-brand-soft);
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  [role="tab"],
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-faint);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(9 30 66 / 0.25) transparent;
+  }
+}
+
+/* Numbers in columns: every digit equally wide, so amounts line up. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility field {
+  height: 32px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 4px;
+  border: 1px solid var(--color-field);
+  background: #fff;
+  padding-inline: 8px;
+  color: var(--color-ink);
+  transition: background-color 120ms;
+  &:hover:not(:focus, :disabled) {
+    background: var(--color-sunken);
+  }
+  &:focus,
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -1px;
+  }
+  &:disabled {
+    border-color: transparent;
+    background: var(--color-neutral);
+    color: var(--color-field);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-bad);
+    box-shadow: inset 0 0 0 1px var(--color-bad);
+  }
+}
+
+@layer components {
+  /* The tables people type into. Rows are as low as Excel's, and the titles stay in view. */
+  .sheet {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .sheet th {
+    height: 36px;
+    padding-inline: 8px;
+    border-bottom: 2px solid var(--color-line);
+    background: #fff;
+    color: var(--color-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .sheet td {
+    height: 36px;
+    padding-inline: 8px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .sheet tbody tr:hover > td {
+    background: var(--color-sunken);
+  }
+  .sheet tbody tr[data-selected="true"] > td {
+    background: var(--color-brand-tint);
+  }
+  .sheet tbody tr[data-changed="true"] > td {
+    animation: changed 2.4s ease-out;
+  }
+  .sheet tfoot td {
+    border-bottom: 0;
+    border-top: 2px solid var(--color-line);
+    margin-top: -1px;
+    font-weight: 600;
+  }
+  .sheet .right {
+    text-align: right;
+  }
+
+  /* A cell that can be changed where it is: it looks like text until the pointer or the keyboard is on it. */
+  .cell {
+    display: flex;
+    width: calc(100% + 12px);
+    min-height: 28px;
+    margin-inline: -6px;
+    align-items: center;
+    border-radius: 3px;
+    padding-inline: 6px;
+    text-align: inherit;
+    cursor: text;
+  }
+  .cell:hover {
+    box-shadow: inset 0 0 0 1px var(--color-field);
+    background: #fff;
+  }
+  .cell:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+    background: #fff;
+  }
+  .right .cell {
+    justify-content: flex-end;
+  }
+  .cell-input {
+    width: calc(100% + 12px);
+    height: 28px;
+    margin-inline: -6px;
+    border-radius: 3px;
+    background: #fff;
+    padding-inline: 6px;
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  /*
+    The figures a page starts with. They share one row while each gets 170px, then break into two even rows (five are
+    three and two), and on a phone into pairs. The last row fills the width, so no place stays empty.
+  */
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+  }
+  .strip > * {
+    --two-rows: max(100% / var(--half), min(50%, (var(--half) * 170px - 100%) * 999));
+    flex: 1 1 clamp(100% / var(--figures), (var(--figures) * 170px - 100%) * 999, var(--two-rows));
+    margin: 0 -1px -1px 0;
+    border: solid var(--color-line);
+    border-width: 0 1px 1px 0;
+  }
+
+  .placeholder {
+    border-radius: 4px;
+    background: var(--color-neutral);
+    animation: placeholder 1.2s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,20 @@
+# Local development database. Start with: docker compose up -d
+# It listens on 5433, so it can run next to gradewise's Postgres (5432), and is only reachable from this machine.
+services:
+  postgres:
+    image: postgres:18
+    container_name: dgroup-postgres
+    environment:
+      POSTGRES_DB: dgroup
+      POSTGRES_USER: dgroup
+      # Local only. The same value is in src/Dgroup.WebAPI/appsettings.Development.json.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dgroup}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Postgres 18 images keep their data under /var/lib/postgresql.
+      - postgres-data:/var/lib/postgresql
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

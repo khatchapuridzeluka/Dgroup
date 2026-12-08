@@ -1,0 +1,13 @@
+using Dgroup.Application.Contracts;
+using Dgroup.Domain.Activity;
+
+namespace Dgroup.Application.Interfaces.Services;
+
+public interface IActivityService
+{
+    Task<ActivityListResponse> GetAsync(
+        Guid projectId, RecordType? recordType, ActivityAction? action, int page, int pageSize, CancellationToken cancellationToken = default);
+
+    /// <summary>Brings deleted records back.</summary>
+    Task<ChangeSummary> RestoreAsync(RestoreRequest request, CancellationToken cancellationToken = default);
+}
