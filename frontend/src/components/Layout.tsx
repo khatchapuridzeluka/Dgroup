@@ -1,17 +1,21 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { Check, ChevronsUpDown, Menu, Plus, Search, X } from "lucide-react";
+import { Check, ChevronsUpDown, Menu, MessageSquare, Plus, Search, X } from "lucide-react";
 import { type DataChange, setUserName, userName } from "../api/client";
 import { useProjects } from "../api/hooks";
 import { useLiveState, useLiveUpdates } from "../api/live";
 import { mainSections, type Section, toolSections } from "../navigation";
-import { remember } from "../storage";
+import { recall, remember } from "../storage";
 import { currentText, useLanguage, useText } from "../text";
+import { ChatPanel } from "./ChatPanel";
 import { CreateProvider, useCreate } from "./CreateDialog";
 import { recordTitle, useProject, useProjectId } from "./project";
 import { SearchDialog } from "./SearchDialog";
 import { showToast } from "./toasts";
 import { Button, Field, IconButton, Input, MenuItem, Popover } from "./ui";
+
+/** Where the assistant fits beside the page; on narrower screens it would cover it, so it starts closed there. */
+const WideScreen = "(min-width: 1280px)";
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select") || target.closest("[data-dialog]") !== null);
@@ -36,6 +40,7 @@ function Shell() {
   const create = useCreate();
   const [isSearching, setIsSearching] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(() => window.matchMedia(WideScreen).matches && recall("chat") !== "closed");
   const location = useLocation();
   useLiveUpdates(announce);
 
@@ -55,6 +60,14 @@ function Shell() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [create]);
 
+  const openChat = () => {
+    remember("chat", "open");
+    setIsChatOpen(true);
+  };
+  const closeChat = useCallback(() => {
+    remember("chat", "closed");
+    setIsChatOpen(false);
+  }, []);
   const closeSearch = useCallback(() => setIsSearching(false), []);
   return (
     <div className="min-h-dvh">
@@ -116,10 +129,21 @@ function Shell() {
             <LanguageButton />
           </div>
         </aside>
-        <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-5 outline-none sm:px-6 lg:px-8">
+        <main id="content" tabIndex={-1} className={`min-w-0 flex-1 px-4 pb-20 pt-5 outline-none sm:px-6 lg:px-8 ${isChatOpen ? "xl:mr-[400px]" : ""}`}>
           <Outlet key={projectId} />
         </main>
       </div>
+      {!isChatOpen && (
+        <button
+          type="button"
+          onClick={openChat}
+          className="no-print fixed bottom-4 right-4 z-20 flex h-10 items-center gap-2 rounded-full bg-brand px-4 font-medium text-white shadow-overlay transition-colors duration-100 hover:bg-brand-strong"
+        >
+          <MessageSquare className="h-4 w-4" aria-hidden />
+          {t.chat.title}
+        </button>
+      )}
+      <ChatPanel key={projectId} isOpen={isChatOpen} onClose={closeChat} />
       {isSearching && <SearchDialog onClose={closeSearch} />}
     </div>
   );

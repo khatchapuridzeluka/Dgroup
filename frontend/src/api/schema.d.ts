@@ -456,6 +456,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectId}/chats/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns a conversation with the assistant. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Conversation retrieved successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatResponse"];
+                    };
+                };
+                /** @description No conversation with this ID in the project */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectId}/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the assistant and returns the conversation with its answer; a paid call of the language model. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AskRequest"];
+                    "text/json": components["schemas"]["AskRequest"];
+                    "application/*+json": components["schemas"]["AskRequest"];
+                };
+            };
+            responses: {
+                /** @description Answered */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatResponse"];
+                    };
+                };
+                /** @description The question is empty or too long */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No project or conversation with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No answer: no API key, today's limit is reached, or the model cannot be reached */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/dashboard": {
         parameters: {
             query?: never;
@@ -2751,6 +2862,14 @@ export interface components {
         AddExpensesRequest: {
             expenses: components["schemas"]["ExpenseRequest"][];
         };
+        AskRequest: {
+            text: string;
+            /**
+             * Format: uuid
+             * @description The conversation to go on with; null starts a new one.
+             */
+            conversationId?: string | null;
+        };
         BudgetItemRequest: {
             name: string;
             /** Format: double */
@@ -2856,6 +2975,32 @@ export interface components {
             /** Format: int32 */
             count: number;
         };
+        ChatLink: {
+            page: string;
+            query?: string | null;
+        };
+        ChatMessageResponse: {
+            /** Format: uuid */
+            id: string;
+            role: components["schemas"]["ChatRole"];
+            /** @description Plain text in a question, Markdown in an answer. */
+            text: string;
+            by?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The tools the answer used; empty for a question. */
+            tools: string[];
+            /** @description The pages that show what the answer is based on. */
+            links: components["schemas"]["ChatLink"][];
+        };
+        ChatResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @description The whole conversation, oldest first. */
+            messages: components["schemas"]["ChatMessageResponse"][];
+        };
+        /** @enum {string} */
+        ChatRole: "User" | "Assistant";
         /** @enum {string} */
         Currency: "GEL" | "USD";
         DashboardMonth: {
@@ -3096,7 +3241,7 @@ export interface components {
          *     English text for it.
          * @enum {string}
          */
-        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "PercentInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "ParentDeleted";
+        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "PercentInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "ParentDeleted" | "QuestionRequired" | "ChatNotConfigured" | "ChatKeyRejected" | "ChatLimitReached" | "ChatBusy" | "ChatUnavailable";
         /** @description The newest official rate; both are null until the first one was received. */
         ExchangeRateResponse: {
             /** Format: date */

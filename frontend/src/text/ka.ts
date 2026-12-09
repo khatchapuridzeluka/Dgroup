@@ -39,6 +39,12 @@ const errors: Record<ErrorCode, string> = {
   FileUnreadable: "ფაილი ვერ იკითხება. საჭიროა ექსელის ფაილი (.xlsx).",
   WorkbookUnknown: "ამ ფაილში ვერ მოიძებნა ხარჯების ან გაყიდვების ფურცელი.",
   ParentDeleted: "ჯერ ის დააბრუნე, რასაც ეს ჩანაწერი ეკუთვნის.",
+  QuestionRequired: "ჩაწერე კითხვა.",
+  ChatNotConfigured: "ასისტენტი ჯერ არ არის ჩართული: სერვერზე Anthropic-ის გასაღები არ წერია.",
+  ChatKeyRejected: "Anthropic-მა გასაღები არ მიიღო. შეამოწმე, სწორად წერია თუ არა.",
+  ChatLimitReached: "დღევანდელი კითხვების ლიმიტი ამოიწურა. ხვალ ისევ შეძლებ.",
+  ChatBusy: "ასისტენტი დატვირთულია. სცადე ცოტა ხანში.",
+  ChatUnavailable: "ასისტენტმა ვერ უპასუხა. სცადე კიდევ ერთხელ.",
 };
 
 const unitType: Record<UnitType, string> = { Apartment: "ბინა", Commercial: "კომერციული", Parking: "ავტოსადგომი" };
@@ -266,6 +272,19 @@ export const ka = {
     whoHint: "ისტორიაში გამოჩნდება, ვინ რა შეცვალა.",
     changedByOther: (by: string, what: string) => `${by}: ${what}`,
     changedCount: (title: string, count: number) => (count > 1 ? `${title} და კიდევ ${count - 1}` : title),
+  },
+
+  chat: {
+    title: "ასისტენტი",
+    startNew: "ახალი საუბარი",
+    intro: "ვხედავ პროექტის ხარჯებს, ბინებს, გაყიდვებს, პარტნიორებს და ბიუჯეტს. ციფრებს ვიღებ პირდაპირ მონაცემებიდან და თავად არაფერს ვითვლი თავში. შეცვლა არაფრის შემიძლია.",
+    examples: ["რაში დავხარჯეთ ყველაზე მეტი?", "ვის მართებს ყველაზე მეტი?", "რამდენი თავისუფალი ბინა დარჩა და რა ღირს?"],
+    placeholder: "ჰკითხე ასისტენტს",
+    send: "გაგზავნა",
+    waiting: "ფიქრობს…",
+    note: "Enter აგზავნის, Shift+Enter ახალ სტრიქონს ამატებს. ასისტენტი შეიძლება შეცდეს.",
+    basedOn: "ეყრდნობა:",
+    calculated: "გამოთვლილია კალკულატორით"
   },
 
   searchBox: {

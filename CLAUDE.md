@@ -77,6 +77,16 @@ frontend/                  React + Vite
 
 [docs/EXCEL.md](docs/EXCEL.md) describes how each sheet is read. Sheets are found by what is in them, not by their names. The import never guesses silently: whatever it corrects, moves or leaves out becomes an `ImportNote`, and every total of the workbook is compared in `ImportChecks` and must be reached or explained. `RealWorkbookTests` run only when the workbook is in `data/`.
 
+### The assistant
+
+- Every call of the language model goes through `ILanguageModel`; only `Infrastructure/LanguageModel/` uses the Anthropic SDK. Each call is saved as a `ModelCall` with its tokens, also when it failed.
+- The prompt is `src/Dgroup.Application/Prompts/chat.md`. Wording goes there, never in C# strings.
+- **Never make paid calls** to test something unless the owner asks for it; use `FakeLanguageModel`. The API key lives only in user-secrets (`Anthropic:ApiKey`) or `ANTHROPIC_API_KEY`; never print it.
+- **Tools** are public methods marked `[AgentTool("name")]` with a `[Description]`, in classes in `Application/Tools/`. A tool calls an existing service and returns plain text with every total, rank and share already worked out in C#, so the model never calculates and the assistant always agrees with the pages. Arithmetic goes through `calculate`. Bad input comes back as text that tells the model what to fix.
+- Tools are general queries with filters and a grouping, not one tool per question. Add a filter to an existing tool before adding a tool.
+- `ChatContext` (scoped) holds the project, counts the calls (at most `MaxToolCalls`) and collects the tools used and the pages to link; both are saved with the answer. Each link uses the page's own URL parameters.
+- Only Infrastructure references `Microsoft.Agents.AI`; `ClaudeLanguageModel` wraps the marked methods with `AIFunctionFactory` and lets `ChatClientAgent` call them. Tools only read. Buyers' names may reach the model, their phone numbers never.
+
 ### Conventions
 
 - **One type per file**, named after it. Namespaces match folders, except that every contract is in the flat `Dgroup.Application.Contracts`, in a folder named after its controller. Only `private` helper types may be nested. SA1402 and SA1649 are errors.

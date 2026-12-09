@@ -29,4 +29,10 @@ public enum ErrorCode
     FileUnreadable,
     WorkbookUnknown,
     ParentDeleted,
+    QuestionRequired,
+    ChatNotConfigured,
+    ChatKeyRejected,
+    ChatLimitReached,
+    ChatBusy,
+    ChatUnavailable,
 }

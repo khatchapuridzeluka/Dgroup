@@ -59,6 +59,8 @@ export type ImportCheckKind = Schemas["ImportCheckKind"];
 export type ImportReason = Schemas["ImportReason"];
 export type ImportNote = Schemas["ImportNote"];
 export type ImportNoteKind = Schemas["ImportNoteKind"];
+export type Chat = Schemas["ChatResponse"];
+export type ChatMessage = Schemas["ChatMessageResponse"];
 export type DataChange = Schemas["DataChange"];
 export type ErrorCode = Schemas["ErrorCode"];
 

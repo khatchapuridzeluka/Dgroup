@@ -1,0 +1,20 @@
+using Dgroup.Domain.Chat;
+
+namespace Dgroup.Application.Contracts;
+
+public record ChatMessageResponse
+{
+    public required Guid Id { get; init; }
+    public required ChatRole Role { get; init; }
+
+    /// <summary>Plain text in a question, Markdown in an answer.</summary>
+    public required string Text { get; init; }
+    public string? By { get; init; }
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>The tools the answer used; empty for a question.</summary>
+    public required IReadOnlyList<string> Tools { get; init; }
+
+    /// <summary>The pages that show what the answer is based on.</summary>
+    public required IReadOnlyList<ChatLink> Links { get; init; }
+}

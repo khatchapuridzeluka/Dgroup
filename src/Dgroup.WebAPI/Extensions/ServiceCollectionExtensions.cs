@@ -2,8 +2,10 @@ using System.Text.Json.Serialization;
 using Dgroup.Application.Interfaces;
 using Dgroup.Application.Interfaces.Services;
 using Dgroup.Application.Services;
+using Dgroup.Application.Tools;
 using Dgroup.Infrastructure.Excel;
 using Dgroup.Infrastructure.ExchangeRates;
+using Dgroup.Infrastructure.LanguageModel;
 using Dgroup.Infrastructure.Persistence;
 using Dgroup.WebAPI.Background;
 using Dgroup.WebAPI.ExceptionHandling;
@@ -29,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddPersistence(configuration);
         services.AddExcel();
         services.AddExchangeRates();
+        services.AddChat(configuration);
 
         return services;
     }
@@ -65,6 +68,28 @@ public static class ServiceCollectionExtensions
             client.Timeout = TimeSpan.FromSeconds(20);
         });
         services.AddHostedService<ExchangeRateUpdates>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddChat(this IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(AnthropicOptions.SectionName).Get<AnthropicOptions>() ?? new AnthropicOptions();
+        if (string.IsNullOrWhiteSpace(options.ApiKey))
+        {
+            options.ApiKey = configuration["ANTHROPIC_API_KEY"];
+        }
+
+        services.AddSingleton(options);
+        services.AddSingleton<ILanguageModel, ClaudeLanguageModel>();
+        services.AddScoped<IChatStore, ChatStore>();
+        services.AddScoped<IChatService, ChatService>();
+        services.AddScoped<ChatContext>();
+        services.AddScoped<ExpenseTools>();
+        services.AddScoped<UnitTools>();
+        services.AddScoped<SalesTools>();
+        services.AddScoped<OverviewTools>();
+        services.AddScoped<CalculatorTools>();
 
         return services;
     }

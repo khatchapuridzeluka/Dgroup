@@ -28,6 +28,12 @@ export const en: Dictionary = {
     FileUnreadable: "The file cannot be read. It has to be an Excel file (.xlsx).",
     WorkbookUnknown: "The file has neither the expense sheet nor the sales sheet.",
     ParentDeleted: "First bring back what this record belongs to.",
+    QuestionRequired: "Write a question.",
+    ChatNotConfigured: "The assistant is not set up yet: the server has no Anthropic key.",
+    ChatKeyRejected: "Anthropic did not accept the key. Check that it is written correctly.",
+    ChatLimitReached: "Today's questions are used up. You can ask again tomorrow.",
+    ChatBusy: "The assistant is busy. Try again in a moment.",
+    ChatUnavailable: "The assistant could not answer. Try again.",
   },
   unitType: { Apartment: "Apartment", Commercial: "Commercial", Parking: "Parking" },
   unitTypes: { Apartment: "Apartments", Commercial: "Commercial", Parking: "Parking" },
@@ -175,6 +181,19 @@ export const en: Dictionary = {
     whoHint: "The history shows who changed what.",
     changedByOther: (by, what) => `${by}: ${what}`,
     changedCount: (title, count) => (count > 1 ? `${title} and ${count - 1} more` : title),
+  },
+
+  chat: {
+    title: "Assistant",
+    startNew: "New conversation",
+    intro: "I can see the project's expenses, units, sales, partners and budget. Every number comes straight from the data; I never work one out in my head. I cannot change anything.",
+    examples: ["What did we spend the most on?", "Who owes us the most?", "How many apartments are still free, and what are they worth?"],
+    placeholder: "Ask the assistant",
+    send: "Send",
+    waiting: "Thinking…",
+    note: "Enter sends, Shift+Enter starts a new line. The assistant can be wrong.",
+    basedOn: "Based on:",
+    calculated: "Worked out with the calculator"
   },
 
   searchBox: {

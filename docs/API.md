@@ -129,6 +129,13 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 | `GET` | `/projects/{projectId}/export` | Returns everything in the project as an Excel workbook: expenses, units, deals, payments, partners, budget and calculations. |
 | `GET` | `/projects/{projectId}/export/expenses` | Returns the expenses that match the filters as an Excel workbook; takes the same filters as the list. |
 
+## Assistant
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/projects/{projectId}/chats/{id}` | Returns a conversation with the assistant. |
+| `POST` | `/projects/{projectId}/chats` | Asks the assistant and returns the conversation with its answer, the tools it used and the pages it is based on; a paid call of the language model. |
+
 ## Exchange rate
 
 | Method | Path | What it does |

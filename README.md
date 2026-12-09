@@ -20,6 +20,7 @@ One line per page; [docs/FEATURES.md](docs/FEATURES.md) has the detail.
 | **History** (ისტორია) | Who added, changed or deleted what, with old and new values; brings deleted records back |
 | **Excel** (ექსელი) | Reads the company's workbook into a new project and shows first whether every total agrees; downloads the project as a workbook |
 | **Settings** (პარამეტრები) | The project's details, the reserve dollar rate, the expense categories |
+| **Assistant** (ასისტენტი) | A chat beside every page that answers questions about the project from its data, through read-only tools; it never works a number out itself, and links the pages its answer is based on |
 
 `Ctrl+K` searches everything, `C` adds something from any page, and the interface is Georgian with English as an option.
 
@@ -37,6 +38,12 @@ npm --prefix frontend run dev                                     # the app on h
 In Rider, open `Dgroup.sln`, add a Docker connection named `Docker` once (Settings, Build, Docker), run `Database`, then `D Group`, which starts the API and the website and opens the site.
 
 The first start creates the tables and, when there is no project yet, imports the first `.xlsx` file in [`data/`](data/README.md), so the app opens with the real numbers. To start over, run `docker compose down -v` and start again.
+
+The assistant needs an Anthropic API key, kept in user-secrets and never in the repository. Everything else works without it.
+
+```bash
+dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project src/Dgroup.WebAPI
+```
 
 ## Architecture
 
@@ -74,7 +81,7 @@ flowchart LR
 | `frontend/` | React + Vite |
 | `docs/` | [Features](docs/FEATURES.md), [API](docs/API.md), [how the workbook is read](docs/EXCEL.md), [specification](docs/SPECIFICATION.md) |
 
-**Backend:** C# and ASP.NET Core on .NET 10, EF Core 10 with Npgsql, SignalR, Swashbuckle, Serilog, PostgreSQL 18.
+**Backend:** C# and ASP.NET Core on .NET 10, EF Core 10 with Npgsql, SignalR, the Anthropic SDK, Swashbuckle, Serilog, PostgreSQL 18.
 
 **Frontend:** React 19, TypeScript, Vite, Tailwind CSS with the project's own components, TanStack Query, React Router, Recharts, lucide icons, the FiraGO typeface (bundled, nothing is loaded from the internet).
 
@@ -87,6 +94,7 @@ npm --prefix frontend run build      # type check and production build
 
 ## Data and privacy
 
+- The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses, units, and buyers' names with their payments. Phone numbers are never sent. The tools only read.
 - The workbook has buyers' names and phone numbers. Everything in `data/` except its README is git-ignored; keep it that way.
 - **There is no sign-in yet.** The API and the database listen only on this computer. Do not put them on a server or open them to the network before sign-in and roles are added. The name at the bottom of the menu only says who made a change; it is not a login.
 - The database password in `appsettings.Development.json` and `docker-compose.yml` is for local development only.

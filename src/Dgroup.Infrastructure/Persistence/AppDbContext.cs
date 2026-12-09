@@ -1,6 +1,7 @@
 using Dgroup.Domain.Activity;
 using Dgroup.Domain.Budget;
 using Dgroup.Domain.Calculations;
+using Dgroup.Domain.Chat;
 using Dgroup.Domain.Common;
 using Dgroup.Domain.Expenses;
 using Dgroup.Domain.Funding;
@@ -23,6 +24,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<BudgetItem> BudgetItems => Set<BudgetItem>();
     public DbSet<Calculation> Calculations => Set<Calculation>();
     public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+    public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
+    public DbSet<ModelCall> ModelCalls => Set<ModelCall>();
     public DbSet<ActivityEntry> Activity => Set<ActivityEntry>();
 
     /// <summary>True while a whole workbook is saved: the history then gets one line for the import instead of one per record.</summary>

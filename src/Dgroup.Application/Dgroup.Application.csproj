@@ -8,6 +8,10 @@
       <InternalsVisibleTo Include="Dgroup.Tests" />
     </ItemGroup>
 
+    <ItemGroup>
+      <EmbeddedResource Include="Prompts\*.md" LogicalName="Dgroup.Application.Prompts.%(Filename)%(Extension)" />
+    </ItemGroup>
+
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>

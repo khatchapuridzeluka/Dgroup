@@ -24,6 +24,13 @@ public class ApplicationExceptionHandler : IExceptionHandler
                 Detail = invalid.Message,
                 Extensions = { ["code"] = invalid.Code.ToString() },
             },
+            LanguageModelException unanswered => new ProblemDetails
+            {
+                Status = StatusCodes.Status503ServiceUnavailable,
+                Title = "No answer",
+                Detail = unanswered.Message,
+                Extensions = { ["code"] = unanswered.Code.ToString() },
+            },
             RecordNotFoundException => new ProblemDetails
             {
                 Status = StatusCodes.Status404NotFound,

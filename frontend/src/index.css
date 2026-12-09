@@ -245,6 +245,52 @@
     border-width: 0 1px 1px 0;
   }
 
+  /* An answer of the assistant: Markdown in the page's own type. */
+  .answer {
+    overflow-wrap: break-word;
+    line-height: 1.55;
+  }
+  .answer > * + * {
+    margin-top: 10px;
+  }
+  .answer :is(h1, h2, h3, h4) {
+    font-weight: 600;
+  }
+  .answer ul {
+    list-style: disc;
+  }
+  .answer ol {
+    list-style: decimal;
+  }
+  .answer :is(ul, ol) {
+    padding-left: 20px;
+  }
+  .answer li + li {
+    margin-top: 4px;
+  }
+  .answer strong {
+    font-weight: 600;
+  }
+  .answer a {
+    color: var(--color-brand);
+    text-decoration: underline;
+  }
+  .answer pre {
+    overflow-x: auto;
+    border-radius: 4px;
+    background: var(--color-sunken);
+    padding: 8px 10px;
+  }
+  .answer :is(th, td) {
+    border-bottom: 1px solid var(--color-line);
+    padding: 5px 12px 5px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .answer th {
+    font-weight: 600;
+  }
+
   .placeholder {
     border-radius: 4px;
     background: var(--color-neutral);

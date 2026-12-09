@@ -1,6 +1,7 @@
 using Dgroup.Application.Contracts;
 using Dgroup.Application.Interfaces;
 using Dgroup.Application.Models;
+using Dgroup.Domain.Common;
 using Dgroup.Domain.Expenses;
 
 namespace Dgroup.Tests.Application.Fakes;
@@ -10,7 +11,12 @@ public class FakeExpenseStore(FakeData data) : FakeStore(data), IExpenseStore
 {
     public Task<ExpensePage> GetPageAsync(Guid projectId, ExpenseQuery query, decimal usdRate, CancellationToken cancellationToken = default)
     {
-        var matching = Matching(projectId, query).OrderByDescending(e => e.Date).ThenByDescending(e => e.Id).ToList();
+        var matching = (query.Sort == ExpenseSort.Amount
+                ? Matching(projectId, query).OrderByDescending(e => InGel(e, usdRate))
+                : Matching(projectId, query).OrderByDescending(e => e.Date))
+            .ThenByDescending(e => e.Date)
+            .ThenByDescending(e => e.Id)
+            .ToList();
         return Task.FromResult(new ExpensePage
         {
             Items = matching.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToList(),
@@ -123,5 +129,11 @@ public class FakeExpenseStore(FakeData data) : FakeStore(data), IExpenseStore
             && (query.From is null || e.Date >= query.From)
             && (query.To is null || e.Date <= query.To)
             && (query.IsConstruction is null || e.IsConstruction == query.IsConstruction));
+    }
+
+    private decimal InGel(Expense expense, decimal usdRate)
+    {
+        var rate = Data.Rates.Where(r => r.Date <= expense.Date).OrderByDescending(r => r.Date).Select(r => (decimal?)r.UsdRate).FirstOrDefault();
+        return expense.Currency == Currency.USD ? expense.Amount * (rate ?? usdRate) : expense.Amount;
     }
 }
