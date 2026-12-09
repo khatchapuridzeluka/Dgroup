@@ -48,8 +48,8 @@ public class WhatsAppWebhookTests
         var messages = _webhook.Read(Encoding.UTF8.GetBytes(Notification));
 
         Assert.Equal(
-            [("wamid.A", "995500000001", "text", "ვის მართებს?"), ("wamid.B", "995500000001", "audio", null)],
-            messages.Select(m => (m.Id, m.From, m.Type, m.Text)));
+            [("wamid.A", "995500000001", "text", "ვის მართებს?", null), ("wamid.B", "995500000001", "audio", null, "9")],
+            messages.Select(m => (m.Id, m.From, m.Type, m.Text, m.AudioId)));
         Assert.Empty(_webhook.Read("not json"u8.ToArray()));
         Assert.Empty(_webhook.Read("""{"entry":"x"}"""u8.ToArray()));
     }

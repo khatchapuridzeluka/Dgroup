@@ -122,7 +122,7 @@ docker compose exec -T postgres pg_restore -U dgroup -d dgroup --clean --if-exis
 
 ### WhatsApp
 
-The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://dgroup.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. Only text is read for now.
+The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://dgroup.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. A voice message is downloaded from Meta, turned into text by ElevenLabs Scribe (Georgian) and answered like a written question; the recording itself is not kept. Without `ELEVENLABS_API_KEY` the bot asks for a written question instead. Photos and other files are not read.
 
 Setting it up, in test mode (free, no business verification, up to 5 numbers):
 
@@ -130,8 +130,10 @@ Setting it up, in test mode (free, no business verification, up to 5 numbers):
 2. **WhatsApp → API Setup:** under **To**, add and confirm every number that will write to the bot. Note the **Phone number ID**.
 3. **A permanent token:** in Meta Business settings, create a system user, give it the app with full control, and generate a token with `whatsapp_business_messaging` and `whatsapp_business_management`. The token on the API Setup page expires after a day.
 4. **App settings → Basic:** note the **App secret**.
-5. Fill in the `WHATSAPP_*` lines of `.env` on the VM (the verify token is any text you make up) and run `docker compose up -d` in `~/Dgroup`.
+5. Fill in the `WHATSAPP_*` lines of `.env` on the VM (the verify token is any text you make up), and `ELEVENLABS_API_KEY` for voice messages, then run `docker compose pull && docker compose up -d` in `~/Dgroup` (without `pull`, Compose may start an older `latest` image).
 6. **WhatsApp → Configuration → Webhook:** callback URL `https://dgroup.gradewise.ge/api/whatsapp/webhook`, the same verify token, **Verify and save**; then subscribe to the **messages** field.
+7. **Connect the WhatsApp account to the app**, which Meta does not always do itself (`subscribed_apps` then lists only Meta's own test app): on the VM, in `~/Dgroup`, `set -a && . ./.env && set +a`, then `curl -X POST "https://graph.facebook.com/v23.0/<WhatsApp account ID>/subscribed_apps" -H "Authorization: Bearer $WHATSAPP_ACCESS_TOKEN"`.
+8. **Publish** the app (it needs the privacy policy URL `https://dgroup.gradewise.ge/privacy`): an unpublished app gets only the dashboard's test events, no real messages.
 
 ### Continuous deployment
 
@@ -151,7 +153,7 @@ One-time setup, the same as gradewise's (the same deploy key works):
 
 ## Data and privacy
 
-- On WhatsApp, the questions and answers, with the numbers and names they mention, also pass through Meta's servers. Only the numbers in `WhatsApp:Contacts` get an answer; messages from any other number are ignored and only logged by their last three digits.
+- On WhatsApp, the questions and answers, with the numbers and names they mention, also pass through Meta's servers, and voice messages through ElevenLabs. Only the numbers in `WhatsApp:Contacts` get an answer; messages from any other number are ignored and only logged by their last three digits.
 - The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses with their payers, units, buyers' names with their payments, the budget, and the partners and lenders. Phone numbers are never sent. The tools only read.
 - The workbook has buyers' names and phone numbers. Everything in `data/` except its README is git-ignored; keep it that way.
 - **Sign-in:** every page and endpoint needs a Google account from `Auth:AllowedEmails`; only `/health`, the sign-in routes, the WhatsApp webhook and the privacy policy page `/privacy` are open. The history and the assistant record the signed-in name. There are no roles yet: everyone allowed can change everything.

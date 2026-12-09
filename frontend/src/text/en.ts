@@ -175,7 +175,7 @@ export const en: Dictionary = {
       },
       {
         heading: "What we keep",
-        body: "When you sign in with Google: your email, name and picture. The project data entered in the app: expenses, units, buyers and payments. When you write on WhatsApp: the sender's number, the message and the assistant's answer. Only numbers allowed in advance get an answer; messages from other numbers are ignored and not kept.",
+        body: "When you sign in with Google: your email, name and picture. The project data entered in the app: expenses, units, buyers and payments. When you write on WhatsApp: the sender's number, the message (for a voice message, the text made from it; the recording is not kept) and the assistant's answer. Only numbers allowed in advance get an answer; messages from other numbers are ignored and not kept.",
       },
       {
         heading: "What we use it for",
@@ -183,7 +183,7 @@ export const en: Dictionary = {
       },
       {
         heading: "Who receives it",
-        body: "Google (sign-in, and the server on Google Cloud), Anthropic (the assistant: the question and the project data the answer needs, never phone numbers) and Meta (WhatsApp messages). Each processes the data under its own terms.",
+        body: "Google (sign-in, and the server on Google Cloud), Anthropic (the assistant: the question and the project data the answer needs, never phone numbers) Meta (WhatsApp messages) and ElevenLabs (turning voice messages into text). Each processes the data under its own terms.",
       },
       {
         heading: "How long we keep it, and deleting it",

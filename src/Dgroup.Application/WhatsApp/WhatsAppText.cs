@@ -3,7 +3,11 @@ namespace Dgroup.Application.WhatsApp;
 /// <summary>What the bot writes itself, in Georgian like the app.</summary>
 internal static class WhatsAppText
 {
-    public const string OnlyText = "ჯერჯერობით მხოლოდ ტექსტურ შეტყობინებებს ვკითხულობ. დამიწერე კითხვა.";
+    public const string OnlyText = "ჯერჯერობით მხოლოდ ტექსტურ და ხმოვან შეტყობინებებს ვკითხულობ. დამიწერე ან ჩამიწერე კითხვა.";
+
+    public const string VoiceOff = "ხმოვან შეტყობინებებს ჯერ ვერ ვკითხულობ. დამიწერე კითხვა.";
+
+    public const string VoiceNotUnderstood = "ხმოვანი შეტყობინება ვერ გავიგე. სცადე თავიდან ან დამიწერე.";
 
     public const string StartedOver = "დავიწყეთ ახალი საუბარი. რისი გაგება გინდა?";
 

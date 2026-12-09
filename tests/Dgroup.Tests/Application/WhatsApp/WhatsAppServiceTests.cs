@@ -13,6 +13,7 @@ public class WhatsAppServiceTests
     private readonly FakeLanguageModel _model = new();
     private readonly FakeTimeProvider _clock = new();
     private readonly FakeWhatsAppSender _sender = new();
+    private readonly FakeSpeechToText _speech = new();
     private readonly FakeChatStore _chats;
     private readonly ChatContext _context;
     private readonly WhatsAppService _service;
@@ -29,7 +30,7 @@ public class WhatsAppServiceTests
             AppUrl = "https://dgroup.example/",
             Contacts = [new WhatsAppContact { Number = "+995 500 00 00 01", Name = "ლუკა" }],
         };
-        _service = new WhatsAppService(settings, chat, new FakeProjectStore(_data), _sender);
+        _service = new WhatsAppService(settings, chat, new FakeProjectStore(_data), _sender, _speech);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -80,15 +81,45 @@ public class WhatsAppServiceTests
     }
 
     [Fact]
-    public async Task AVoiceMessage_AndAnUnavailableAssistant_GetAPlainReply()
+    public async Task APhoto_AndAnUnavailableAssistant_GetAPlainReply()
     {
-        await _service.HandleAsync(new WhatsAppMessage { Id = "wamid.1", From = Luka, Type = "audio" }, Token);
+        await _service.HandleAsync(new WhatsAppMessage { Id = "wamid.1", From = Luka, Type = "image" }, Token);
         _model.DailyQuestions = 0;
         await _service.HandleAsync(Text("wamid.2", "გამარჯობა"), Token);
 
         Assert.Equal(2, _sender.Sent.Count);
-        Assert.StartsWith("ჯერჯერობით მხოლოდ ტექსტურ", _sender.Sent[0].Text);
+        Assert.StartsWith("ჯერჯერობით მხოლოდ ტექსტურ და ხმოვან", _sender.Sent[0].Text);
         Assert.StartsWith("დღევანდელი კითხვების ლიმიტი", _sender.Sent[1].Text);
+    }
+
+    [Fact]
+    public async Task AVoiceMessage_IsHeard_AndAnsweredLikeText()
+    {
+        _sender.Media["media.1"] = new() { Content = "ვის მართებს ყველაზე მეტი?"u8.ToArray(), MimeType = "audio/ogg; codecs=opus" };
+
+        await _service.HandleAsync(Voice("wamid.1", "media.1"), Token);
+
+        Assert.Equal("პასუხი", Assert.Single(_sender.Sent).Text);
+        Assert.Equal(["wamid.1"], _sender.Typing);
+        Assert.Equal("ვის მართებს ყველაზე მეტი?", Assert.Single(_chats.Conversations).Messages[0].Text);
+        Assert.Contains("A voice message is turned into text automatically", _model.SystemPrompt);
+    }
+
+    [Fact]
+    public async Task AVoiceMessage_ThatCannotBeHeard_OrWithoutTheService_GetsAPlainReply()
+    {
+        _sender.Media["media.empty"] = new() { Content = [], MimeType = "audio/ogg" };
+
+        await _service.HandleAsync(Voice("wamid.1", "media.empty"), Token);
+        await _service.HandleAsync(Voice("wamid.2", "media.missing"), Token);
+        _speech.IsConfigured = false;
+        await _service.HandleAsync(Voice("wamid.3", "media.empty"), Token);
+
+        Assert.Equal(3, _sender.Sent.Count);
+        Assert.StartsWith("ხმოვანი შეტყობინება ვერ გავიგე", _sender.Sent[0].Text);
+        Assert.StartsWith("ხმოვანი შეტყობინება ვერ გავიგე", _sender.Sent[1].Text);
+        Assert.StartsWith("ხმოვან შეტყობინებებს ჯერ ვერ", _sender.Sent[2].Text);
+        Assert.Empty(_chats.Calls);
     }
 
     [Fact]
@@ -99,6 +130,11 @@ public class WhatsAppServiceTests
 
         Assert.Equal([3_002, 3_002, 1_500], parts.Select(p => p.Length));
         Assert.All(WhatsAppService.Split(new string('ბ', 9_000)), p => Assert.True(p.Length <= WhatsAppService.MaxMessageLength));
+    }
+
+    private static WhatsAppMessage Voice(string id, string mediaId)
+    {
+        return new WhatsAppMessage { Id = id, From = Luka, Type = "audio", AudioId = mediaId };
     }
 
     private static WhatsAppMessage Text(string id, string text)

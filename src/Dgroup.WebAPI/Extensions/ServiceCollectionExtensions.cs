@@ -10,6 +10,7 @@ using Dgroup.Application.WhatsApp;
 using Dgroup.Infrastructure.Excel;
 using Dgroup.Infrastructure.ExchangeRates;
 using Dgroup.Infrastructure.LanguageModel;
+using Dgroup.Infrastructure.SpeechToText;
 using Dgroup.Infrastructure.WhatsApp;
 using Dgroup.Infrastructure.Persistence;
 using Dgroup.WebAPI.Authentication;
@@ -204,6 +205,13 @@ public static class ServiceCollectionExtensions
         {
             client.BaseAddress = new Uri(whatsApp.ApiUrl);
             client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        var elevenLabs = configuration.GetSection(ElevenLabsOptions.SectionName).Get<ElevenLabsOptions>() ?? new ElevenLabsOptions();
+        services.AddSingleton(elevenLabs);
+        services.AddHttpClient<ISpeechToText, ElevenLabsSpeechToText>(client =>
+        {
+            client.BaseAddress = new Uri(elevenLabs.ApiUrl);
+            client.Timeout = TimeSpan.FromSeconds(60);
         });
         services.AddScoped<IWhatsAppService, WhatsAppService>();
         services.AddHostedService<WhatsAppReplies>();

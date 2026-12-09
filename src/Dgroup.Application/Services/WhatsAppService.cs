@@ -25,13 +25,15 @@ public class WhatsAppService : IWhatsAppService
     private readonly IChatService _chat;
     private readonly IProjectStore _projects;
     private readonly IWhatsAppSender _sender;
+    private readonly ISpeechToText _speech;
 
-    public WhatsAppService(WhatsAppSettings settings, IChatService chat, IProjectStore projects, IWhatsAppSender sender)
+    public WhatsAppService(WhatsAppSettings settings, IChatService chat, IProjectStore projects, IWhatsAppSender sender, ISpeechToText speech)
     {
         _settings = settings;
         _chat = chat;
         _projects = projects;
         _sender = sender;
+        _speech = speech;
     }
 
     public async Task<bool> HandleAsync(WhatsAppMessage message, CancellationToken cancellationToken = default)
@@ -41,19 +43,57 @@ public class WhatsAppService : IWhatsAppService
             return false;
         }
 
+        if (message.Type == "audio")
+        {
+            return await AnswerVoiceAsync(message, contact, cancellationToken);
+        }
+
         if (message.Type != "text" || string.IsNullOrWhiteSpace(message.Text))
         {
             await _sender.SendTextAsync(message.From, WhatsAppText.OnlyText, cancellationToken);
             return true;
         }
 
+        return await AnswerAsync(message, contact, message.Text.Trim(), typingShown: false, cancellationToken);
+    }
+
+    private async Task<bool> AnswerVoiceAsync(WhatsAppMessage message, WhatsAppContact contact, CancellationToken cancellationToken)
+    {
+        if (!_speech.IsConfigured || message.AudioId is null)
+        {
+            await _sender.SendTextAsync(message.From, WhatsAppText.VoiceOff, cancellationToken);
+            return true;
+        }
+
+        await _sender.ShowTypingAsync(message.Id, cancellationToken);
+        string text;
+        try
+        {
+            text = (await _speech.TranscribeAsync(await _sender.DownloadAsync(message.AudioId, cancellationToken), cancellationToken)).Trim();
+        }
+        catch (Exception ex) when (ex is SpeechToTextException or WhatsAppException)
+        {
+            text = "";
+        }
+
+        if (text.Length == 0)
+        {
+            await _sender.SendTextAsync(message.From, WhatsAppText.VoiceNotUnderstood, cancellationToken);
+            return true;
+        }
+
+        return await AnswerAsync(message, contact, text, typingShown: true, cancellationToken);
+    }
+
+    private async Task<bool> AnswerAsync(
+        WhatsAppMessage message, WhatsAppContact contact, string text, bool typingShown, CancellationToken cancellationToken)
+    {
         if (await ProjectIdAsync(cancellationToken) is not { } projectId)
         {
             await _sender.SendTextAsync(message.From, WhatsAppText.NoProject, cancellationToken);
             return true;
         }
 
-        var text = message.Text.Trim();
         if (WhatsAppText.StartOverWords.Contains(text, StringComparer.OrdinalIgnoreCase))
         {
             await _chat.StartOverOnWhatsAppAsync(projectId, message.From, cancellationToken);
@@ -67,7 +107,11 @@ public class WhatsAppService : IWhatsAppService
             return true;
         }
 
-        await _sender.ShowTypingAsync(message.Id, cancellationToken);
+        if (!typingShown)
+        {
+            await _sender.ShowTypingAsync(message.Id, cancellationToken);
+        }
+
         string reply;
         try
         {

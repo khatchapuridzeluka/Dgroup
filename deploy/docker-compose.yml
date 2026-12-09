@@ -20,6 +20,7 @@ x-api: &api
     Auth__AllowedEmails__1: ${ALLOWED_EMAIL_2:-}
     Auth__AllowedEmails__2: ${ALLOWED_EMAIL_3:-}
     DataProtection__KeysFolder: /data/keys
+    ElevenLabs__ApiKey: ${ELEVENLABS_API_KEY:-}
     WhatsApp__VerifyToken: ${WHATSAPP_VERIFY_TOKEN:-}
     WhatsApp__AppSecret: ${WHATSAPP_APP_SECRET:-}
     WhatsApp__AccessToken: ${WHATSAPP_ACCESS_TOKEN:-}

@@ -14,4 +14,7 @@ public record WhatsAppMessage
 
     /// <summary>The text, for a text message.</summary>
     public string? Text { get; init; }
+
+    /// <summary>Meta's ID of the recording, for a voice message.</summary>
+    public string? AudioId { get; init; }
 }

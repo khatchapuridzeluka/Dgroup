@@ -68,7 +68,8 @@ public class WhatsAppWebhook(WhatsAppSettings settings)
                         }
 
                         var text = type == "text" && message.TryGetProperty("text", out var content) ? Text(content, "body") : null;
-                        messages.Add(new WhatsAppMessage { Id = id, From = from, Type = type, Text = text });
+                        var audio = type == "audio" && message.TryGetProperty("audio", out var recording) ? Text(recording, "id") : null;
+                        messages.Add(new WhatsAppMessage { Id = id, From = from, Type = type, Text = text, AudioId = audio });
                     }
                 }
             }

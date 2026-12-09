@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Dgroup.Application.Exceptions;
 using Dgroup.Application.Interfaces;
+using Dgroup.Application.Models;
 using Dgroup.Application.WhatsApp;
 using Microsoft.Extensions.Logging;
 
@@ -46,10 +47,44 @@ public class WhatsAppCloudSender(HttpClient http, WhatsAppSettings settings, ILo
                 logger.LogInformation("WhatsApp did not show the typing indicator ({Status}).", (int)response.StatusCode);
             }
         }
-        catch (HttpRequestException ex)
+        catch (WhatsAppException ex)
         {
             logger.LogInformation("WhatsApp did not show the typing indicator: {Problem}", ex.Message);
         }
+    }
+
+    public async Task<MediaFile> DownloadAsync(string mediaId, CancellationToken cancellationToken = default)
+    {
+        string url;
+        string mimeType;
+        using (var request = new HttpRequestMessage(HttpMethod.Get, Uri.EscapeDataString(mediaId)))
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.AccessToken);
+            using var response = await SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new WhatsAppException($"WhatsApp did not give the recording ({(int)response.StatusCode}).");
+            }
+
+            using var info = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+            url = info.RootElement.TryGetProperty("url", out var link) ? link.GetString() ?? "" : "";
+            mimeType = info.RootElement.TryGetProperty("mime_type", out var type) ? type.GetString() ?? "audio/ogg" : "audio/ogg";
+        }
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || address.Scheme != http.BaseAddress?.Scheme)
+        {
+            throw new WhatsAppException("WhatsApp gave no address for the recording.");
+        }
+
+        using var download = new HttpRequestMessage(HttpMethod.Get, address);
+        download.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.AccessToken);
+        using var file = await SendAsync(download, cancellationToken);
+        if (!file.IsSuccessStatusCode)
+        {
+            throw new WhatsAppException($"The recording could not be downloaded ({(int)file.StatusCode}).");
+        }
+
+        return new MediaFile { Content = await file.Content.ReadAsByteArrayAsync(cancellationToken), MimeType = mimeType };
     }
 
     private static string Shorten(string text)
@@ -62,6 +97,11 @@ public class WhatsAppCloudSender(HttpClient http, WhatsAppSettings settings, ILo
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{settings.PhoneNumberId}/messages");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.AccessToken);
         request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+        return await SendAsync(request, cancellationToken);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
         try
         {
             return await http.SendAsync(request, cancellationToken);
