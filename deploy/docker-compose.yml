@@ -20,6 +20,17 @@ x-api: &api
     Auth__AllowedEmails__1: ${ALLOWED_EMAIL_2:-}
     Auth__AllowedEmails__2: ${ALLOWED_EMAIL_3:-}
     DataProtection__KeysFolder: /data/keys
+    WhatsApp__VerifyToken: ${WHATSAPP_VERIFY_TOKEN:-}
+    WhatsApp__AppSecret: ${WHATSAPP_APP_SECRET:-}
+    WhatsApp__AccessToken: ${WHATSAPP_ACCESS_TOKEN:-}
+    WhatsApp__PhoneNumberId: ${WHATSAPP_PHONE_NUMBER_ID:-}
+    WhatsApp__AppUrl: ${APP_URL:-https://dgroup.gradewise.ge}
+    WhatsApp__Contacts__0__Number: ${WHATSAPP_NUMBER_1:-}
+    WhatsApp__Contacts__0__Name: ${WHATSAPP_NAME_1:-}
+    WhatsApp__Contacts__1__Number: ${WHATSAPP_NUMBER_2:-}
+    WhatsApp__Contacts__1__Name: ${WHATSAPP_NAME_2:-}
+    WhatsApp__Contacts__2__Number: ${WHATSAPP_NUMBER_3:-}
+    WhatsApp__Contacts__2__Name: ${WHATSAPP_NAME_3:-}
     Serilog__MinimumLevel__Override__Microsoft.EntityFrameworkCore.Database.Command: Warning
 
 services:

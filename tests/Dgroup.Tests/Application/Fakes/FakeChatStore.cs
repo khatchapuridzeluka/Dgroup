@@ -14,6 +14,17 @@ public class FakeChatStore(FakeData data) : FakeStore(data), IChatStore
         return Task.FromResult(Conversations.SingleOrDefault(c => c.Id == id));
     }
 
+    public Task<ChatConversation?> FindOnWhatsAppAsync(
+        Guid projectId, string number, DateTimeOffset activeSince, CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(Conversations
+            .Where(c => c.ProjectId == projectId && c.WhatsAppNumber == number && c.LastActivityAt >= activeSince)
+            .OrderByDescending(c => c.LastActivityAt)
+            .ThenByDescending(c => c.CreatedAt)
+            .ThenByDescending(c => Conversations.IndexOf(c))
+            .FirstOrDefault());
+    }
+
     public Task<int> CountCallsSinceAsync(DateTimeOffset since, CancellationToken cancellationToken = default)
     {
         return Task.FromResult(Calls.Count(c => c.CreatedAt >= since));

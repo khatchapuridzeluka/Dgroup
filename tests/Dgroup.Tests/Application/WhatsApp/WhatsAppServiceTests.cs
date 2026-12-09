@@ -1,0 +1,108 @@
+using Dgroup.Application.Services;
+using Dgroup.Application.Tools;
+using Dgroup.Application.WhatsApp;
+using Dgroup.Tests.Application.Fakes;
+
+namespace Dgroup.Tests.Application.WhatsApp;
+
+public class WhatsAppServiceTests
+{
+    private const string Luka = "995500000001";
+
+    private readonly FakeData _data = new();
+    private readonly FakeLanguageModel _model = new();
+    private readonly FakeTimeProvider _clock = new();
+    private readonly FakeWhatsAppSender _sender = new();
+    private readonly FakeChatStore _chats;
+    private readonly ChatContext _context;
+    private readonly WhatsAppService _service;
+
+    public WhatsAppServiceTests()
+    {
+        _chats = new FakeChatStore(_data);
+        var tools = new ChatTools(_data);
+        _context = tools.Context;
+        var chat = new ChatService(new FakeProjectStore(_data), _chats, _model, new FakeCurrentUser(), _clock, tools.Context,
+            tools.Expenses, tools.Units, tools.Sales, tools.Overview, tools.Calculator, tools.CashFlow, tools.Budget, tools.Funding);
+        var settings = new WhatsAppSettings
+        {
+            AppUrl = "https://dgroup.example/",
+            Contacts = [new WhatsAppContact { Number = "+995 500 00 00 01", Name = "ლუკა" }],
+        };
+        _service = new WhatsAppService(settings, chat, new FakeProjectStore(_data), _sender);
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task AnAllowedNumber_GetsTheAnswer_WithLinksToTheApp()
+    {
+        _model.OnAsk = () => _context.Link("expenses", "view=charts");
+
+        Assert.True(await _service.HandleAsync(Text("wamid.1", "რაში დავხარჯეთ ყველაზე მეტი?"), Token));
+
+        var (to, text) = Assert.Single(_sender.Sent);
+        Assert.Equal(Luka, to);
+        Assert.Equal($"პასუხი\n\nაპში:\nhttps://dgroup.example/p/{_data.Project.Id}/expenses?view=charts", text);
+        Assert.Equal(["wamid.1"], _sender.Typing);
+        var conversation = Assert.Single(_chats.Conversations);
+        Assert.Equal((Luka, "ლუკა"), (conversation.WhatsAppNumber, conversation.Messages[0].By));
+        Assert.Contains("This conversation is on WhatsApp", _model.SystemPrompt);
+    }
+
+    [Fact]
+    public async Task AnotherNumber_IsIgnored_WithoutAnAnswer()
+    {
+        Assert.False(await _service.HandleAsync(Text("wamid.1", "გამარჯობა") with { From = "995500000002" }, Token));
+
+        Assert.Empty(_sender.Sent);
+        Assert.Empty(_chats.Calls);
+    }
+
+    [Fact]
+    public async Task Messages_ContinueOneConversation_UntilAPause_OrUntilStartingOver()
+    {
+        await _service.HandleAsync(Text("wamid.1", "პირველი"), Token);
+        _clock.Now = _clock.Now.AddHours(2);
+        await _service.HandleAsync(Text("wamid.2", "მეორე"), Token);
+        Assert.Single(_chats.Conversations);
+        Assert.Equal(3, _model.Sent.Count);
+
+        _clock.Now = _clock.Now.Add(ChatService.WhatsAppPause).AddMinutes(1);
+        await _service.HandleAsync(Text("wamid.3", "მესამე"), Token);
+        Assert.Equal(2, _chats.Conversations.Count);
+
+        await _service.HandleAsync(Text("wamid.4", "ახალი"), Token);
+        await _service.HandleAsync(Text("wamid.5", "მეოთხე"), Token);
+        Assert.Equal(3, _chats.Conversations.Count);
+        Assert.Single(_model.Sent);
+        Assert.Contains(_sender.Sent, s => s.Text.StartsWith("დავიწყეთ ახალი საუბარი", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AVoiceMessage_AndAnUnavailableAssistant_GetAPlainReply()
+    {
+        await _service.HandleAsync(new WhatsAppMessage { Id = "wamid.1", From = Luka, Type = "audio" }, Token);
+        _model.DailyQuestions = 0;
+        await _service.HandleAsync(Text("wamid.2", "გამარჯობა"), Token);
+
+        Assert.Equal(2, _sender.Sent.Count);
+        Assert.StartsWith("ჯერჯერობით მხოლოდ ტექსტურ", _sender.Sent[0].Text);
+        Assert.StartsWith("დღევანდელი კითხვების ლიმიტი", _sender.Sent[1].Text);
+    }
+
+    [Fact]
+    public void ALongAnswer_IsSplit_AtLineBreaks()
+    {
+        var paragraph = new string('ა', 1_500);
+        var parts = WhatsAppService.Split(string.Join("\n\n", Enumerable.Repeat(paragraph, 5)));
+
+        Assert.Equal([3_002, 3_002, 1_500], parts.Select(p => p.Length));
+        Assert.All(WhatsAppService.Split(new string('ბ', 9_000)), p => Assert.True(p.Length <= WhatsAppService.MaxMessageLength));
+    }
+
+    private static WhatsAppMessage Text(string id, string text)
+    {
+        return new WhatsAppMessage { Id = id, From = Luka, Type = "text", Text = text };
+    }
+}

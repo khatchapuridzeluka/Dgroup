@@ -9,10 +9,11 @@ public class ChatConversation
     {
     }
 
-    public ChatConversation(Guid projectId, DateTimeOffset at)
+    public ChatConversation(Guid projectId, DateTimeOffset at, string? whatsAppNumber = null)
     {
         Id = Guid.CreateVersion7(at);
         ProjectId = projectId;
+        WhatsAppNumber = whatsAppNumber;
         CreatedAt = at.ToUniversalTime();
         LastActivityAt = CreatedAt;
     }
@@ -24,6 +25,9 @@ public class ChatConversation
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset LastActivityAt { get; private set; }
+
+    /// <summary>The WhatsApp number the conversation is with, digits only; null for the chat in the app.</summary>
+    public string? WhatsAppNumber { get; private set; }
 
     public IReadOnlyList<ChatMessage> Messages => _messages;
 

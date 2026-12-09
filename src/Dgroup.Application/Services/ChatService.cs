@@ -16,6 +16,9 @@ public class ChatService : IChatService
     internal const int MaxHistoryMessages = 20;
     private const int MaxHistoryLength = 40_000;
 
+    /// <summary>After this long without a message, a WhatsApp number starts a new conversation.</summary>
+    public static readonly TimeSpan WhatsAppPause = TimeSpan.FromHours(12);
+
     private readonly IProjectStore _projects;
     private readonly IChatStore _chats;
     private readonly ILanguageModel _model;
@@ -46,12 +49,35 @@ public class ChatService : IChatService
     /// <summary>The call is paid once it is sent, so it is finished and saved even when the window was closed meanwhile.</summary>
     public async Task<ChatResponse> AskAsync(Guid projectId, AskRequest request, CancellationToken cancellationToken = default)
     {
-        var project = await _projects.GetAsync(projectId, cancellationToken);
         var question = CheckQuestion(request.Text);
-        var askedAt = _timeProvider.GetUtcNow();
         var conversation = request.ConversationId is { } id
             ? await FindAsync(projectId, id, cancellationToken)
-            : new ChatConversation(projectId, askedAt);
+            : new ChatConversation(projectId, _timeProvider.GetUtcNow());
+        return await AskAsync(conversation, isNew: request.ConversationId is null, question, _currentUser.Name, onWhatsApp: false, cancellationToken);
+    }
+
+    public async Task<ChatResponse> AskOnWhatsAppAsync(Guid projectId, string number, string by, string text, CancellationToken cancellationToken = default)
+    {
+        var question = CheckQuestion(text);
+        var now = _timeProvider.GetUtcNow();
+        var current = await _chats.FindOnWhatsAppAsync(projectId, number, now - WhatsAppPause, cancellationToken);
+        var conversation = current ?? new ChatConversation(projectId, now, number);
+        return await AskAsync(conversation, isNew: current is null, question, by, onWhatsApp: true, cancellationToken);
+    }
+
+    public async Task StartOverOnWhatsAppAsync(Guid projectId, string number, CancellationToken cancellationToken = default)
+    {
+        await _projects.GetAsync(projectId, cancellationToken);
+        _chats.Add(new ChatConversation(projectId, _timeProvider.GetUtcNow(), number));
+        await _chats.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<ChatResponse> AskAsync(
+        ChatConversation conversation, bool isNew, string question, string by, bool onWhatsApp, CancellationToken cancellationToken)
+    {
+        var projectId = conversation.ProjectId;
+        var project = await _projects.GetAsync(projectId, cancellationToken);
+        var askedAt = _timeProvider.GetUtcNow();
         await CheckAllowedAsync(cancellationToken);
 
         var today = _timeProvider.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -62,7 +88,7 @@ public class ChatService : IChatService
         ModelReply reply;
         try
         {
-            reply = await _model.ChatAsync(PromptLibrary.Chat(project.Name, today), messages, _tools, CancellationToken.None);
+            reply = await _model.ChatAsync(PromptLibrary.Chat(project.Name, today, onWhatsApp), messages, _tools, CancellationToken.None);
         }
         catch (LanguageModelException ex)
         {
@@ -71,8 +97,8 @@ public class ChatService : IChatService
             throw;
         }
 
-        var exchange = conversation.AddExchange(question, _currentUser.Name, askedAt, reply.Text, _timeProvider.GetUtcNow(), _context.Tools, _context.Links);
-        if (request.ConversationId is null)
+        var exchange = conversation.AddExchange(question, by, askedAt, reply.Text, _timeProvider.GetUtcNow(), _context.Tools, _context.Links);
+        if (isNew)
         {
             _chats.Add(conversation);
         }

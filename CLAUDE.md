@@ -7,7 +7,7 @@ The company's Excel workbook as a web app: expenses, units, sales, payments, par
 If a task seems to need one of these broken, stop and ask Luka.
 
 1. **Real people's data stays on Luka's computer and the project's own server.** The workbook and the database hold buyers' names and phone numbers. Nothing from `data/` is committed, nothing real goes into CI or the images, and buyers' names and phone numbers are not copied into tests, docs, commits or prompts. Tests use invented people (`SampleWorkbook`).
-2. **Every endpoint needs sign-in.** Google sign-in with a cookie session, allowed only for the emails in `Auth:AllowedEmails`; the fallback policy requires it everywhere. Only `GET /health` and the sign-in routes (`AuthController`) are `[AllowAnonymous]`; never add it anywhere else without asking.
+2. **Every endpoint needs sign-in.** Google sign-in with a cookie session, allowed only for the emails in `Auth:AllowedEmails`; the fallback policy requires it everywhere. Only `GET /health`, the sign-in routes (`AuthController`) and the WhatsApp webhook (`WhatsAppController`, which accepts only messages signed with the Meta app secret, and answers only the numbers in `WhatsApp:Contacts`) are `[AllowAnonymous]`; never add it anywhere else without asking.
 3. **Money is `decimal` with its currency, never `double`, and no total is stored.** What is paid, left, spent or earned is calculated from the records every time.
 4. **Nothing is really deleted.** Deleting marks a record (`TrackedRecord.Delete`), and it can be brought back. No code removes rows, and no migration drops data without asking.
 
@@ -96,6 +96,7 @@ frontend/                  React + Vite
 - Tools are general queries with filters and a grouping, not one tool per question. Add a filter to an existing tool before adding a tool.
 - `ChatContext` (scoped) holds the project, counts the calls (at most `MaxToolCalls`) and collects the tools used and the pages to link; both are saved with the answer. Each link uses the page's own URL parameters.
 - Only Infrastructure references `Microsoft.Agents.AI`; `ClaudeLanguageModel` wraps the marked methods with `AIFunctionFactory` and lets `ChatClientAgent` call them. Tools only read. Buyers' names may reach the model, their phone numbers never.
+- **WhatsApp** is a second way into the same assistant: `WhatsAppWebhook` (Application) reads Meta's notifications and checks their signature, the controller only queues the messages, `WhatsAppReplies` (a background service) answers each once through `WhatsAppService`, which asks `IChatService.AskOnWhatsAppAsync` with `Prompts/whatsapp.md` added to the prompt, and `IWhatsAppSender` sends through Meta. Testing it never calls Meta: use `FakeWhatsAppSender`. A webhook message answered by the background service is a paid call, like a question in the app.
 
 ### Conventions
 

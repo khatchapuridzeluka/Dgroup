@@ -20,7 +20,7 @@ One line per page; [docs/FEATURES.md](docs/FEATURES.md) has the detail.
 | **History** (ისტორია) | Who added, changed or deleted what, with old and new values; brings deleted records back |
 | **Excel** (ექსელი) | Reads the company's workbook into a new project and shows first whether every total agrees; downloads the project as a workbook |
 | **Settings** (პარამეტრები) | The project's details, the reserve dollar rate, the expense categories |
-| **Assistant** (ასისტენტი) | A chat beside every page that answers questions about the project from its data, through read-only tools; it never works a number out itself, and links the pages its answer is based on |
+| **Assistant** (ასისტენტი) | A chat beside every page that answers questions about the project from its data, through read-only tools; it never works a number out itself, and links the pages its answer is based on. The same assistant answers on WhatsApp, to the numbers allowed |
 
 `Ctrl+K` searches everything, `C` adds something from any page, and the interface is Georgian with English as an option.
 
@@ -120,6 +120,19 @@ docker exec dgroup-postgres pg_dump -U dgroup -Fc dgroup > dgroup.dump          
 docker compose exec -T postgres pg_restore -U dgroup -d dgroup --clean --if-exists < dgroup.dump   # on the VM, in ~/Dgroup
 ```
 
+### WhatsApp
+
+The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://dgroup.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. Only text is read for now.
+
+Setting it up, in test mode (free, no business verification, up to 5 numbers):
+
+1. At developers.facebook.com, create an app of type **Business** and add **WhatsApp**. Meta gives it a test number.
+2. **WhatsApp → API Setup:** under **To**, add and confirm every number that will write to the bot. Note the **Phone number ID**.
+3. **A permanent token:** in Meta Business settings, create a system user, give it the app with full control, and generate a token with `whatsapp_business_messaging` and `whatsapp_business_management`. The token on the API Setup page expires after a day.
+4. **App settings → Basic:** note the **App secret**.
+5. Fill in the `WHATSAPP_*` lines of `.env` on the VM (the verify token is any text you make up) and run `docker compose up -d` in `~/Dgroup`.
+6. **WhatsApp → Configuration → Webhook:** callback URL `https://dgroup.gradewise.ge/api/whatsapp/webhook`, the same verify token, **Verify and save**; then subscribe to the **messages** field.
+
 ### Continuous deployment
 
 `.github/workflows/ci.yml` runs on every push and pull request to `master`:
@@ -138,6 +151,7 @@ One-time setup, the same as gradewise's (the same deploy key works):
 
 ## Data and privacy
 
+- On WhatsApp, the questions and answers, with the numbers and names they mention, also pass through Meta's servers. Only the numbers in `WhatsApp:Contacts` get an answer; messages from any other number are ignored and only logged by their last three digits.
 - The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses with their payers, units, buyers' names with their payments, the budget, and the partners and lenders. Phone numbers are never sent. The tools only read.
 - The workbook has buyers' names and phone numbers. Everything in `data/` except its README is git-ignored; keep it that way.
 - **Sign-in:** every page and endpoint needs a Google account from `Auth:AllowedEmails`; only `/health` and the sign-in routes are open. The history and the assistant record the signed-in name. There are no roles yet: everyone allowed can change everything.

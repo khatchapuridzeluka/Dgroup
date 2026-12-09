@@ -11,6 +11,18 @@ public class ChatStore(AppDbContext db) : IChatStore
         return db.ChatConversations.Include(c => c.Messages.OrderBy(m => m.Sequence)).FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
+    public Task<ChatConversation?> FindOnWhatsAppAsync(
+        Guid projectId, string number, DateTimeOffset activeSince, CancellationToken cancellationToken = default)
+    {
+        var since = activeSince.ToUniversalTime();
+        return db.ChatConversations
+            .Include(c => c.Messages.OrderBy(m => m.Sequence))
+            .Where(c => c.ProjectId == projectId && c.WhatsAppNumber == number && c.LastActivityAt >= since)
+            .OrderByDescending(c => c.LastActivityAt)
+            .ThenByDescending(c => c.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public Task<int> CountCallsSinceAsync(DateTimeOffset since, CancellationToken cancellationToken = default)
     {
         var from = since.ToUniversalTime();

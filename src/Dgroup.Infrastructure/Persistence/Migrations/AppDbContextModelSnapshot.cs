@@ -245,11 +245,19 @@ namespace Dgroup.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("project_id");
 
+                    b.Property<string>("WhatsAppNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("whatsapp_number");
+
                     b.HasKey("Id")
                         .HasName("pk_chat_conversations");
 
                     b.HasIndex("ProjectId", "LastActivityAt")
                         .HasDatabaseName("ix_chat_conversations_project_id_last_activity_at");
+
+                    b.HasIndex("ProjectId", "WhatsAppNumber", "LastActivityAt")
+                        .HasDatabaseName("ix_chat_conversations_project_id_whatsapp_number_last_activity");
 
                     b.ToTable("chat_conversations", (string)null);
                 });

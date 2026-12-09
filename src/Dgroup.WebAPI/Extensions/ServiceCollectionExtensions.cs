@@ -6,9 +6,11 @@ using Dgroup.Application.Interfaces;
 using Dgroup.Application.Interfaces.Services;
 using Dgroup.Application.Services;
 using Dgroup.Application.Tools;
+using Dgroup.Application.WhatsApp;
 using Dgroup.Infrastructure.Excel;
 using Dgroup.Infrastructure.ExchangeRates;
 using Dgroup.Infrastructure.LanguageModel;
+using Dgroup.Infrastructure.WhatsApp;
 using Dgroup.Infrastructure.Persistence;
 using Dgroup.WebAPI.Authentication;
 using Dgroup.WebAPI.Background;
@@ -192,6 +194,19 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IChatStore, ChatStore>();
         services.AddScoped<IChatService, ChatService>();
         services.AddScoped<ChatContext>();
+
+        var whatsApp = configuration.GetSection(WhatsAppSettings.SectionName).Get<WhatsAppSettings>() ?? new WhatsAppSettings();
+        services.AddSingleton(whatsApp);
+        services.AddSingleton<WhatsAppWebhook>();
+        services.AddSingleton<WhatsAppQueue>();
+        services.AddMemoryCache();
+        services.AddHttpClient<IWhatsAppSender, WhatsAppCloudSender>(client =>
+        {
+            client.BaseAddress = new Uri(whatsApp.ApiUrl);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        services.AddScoped<IWhatsAppService, WhatsAppService>();
+        services.AddHostedService<WhatsAppReplies>();
         services.AddScoped<ExpenseTools>();
         services.AddScoped<UnitTools>();
         services.AddScoped<SalesTools>();

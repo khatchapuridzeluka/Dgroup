@@ -10,9 +10,12 @@ public static class PromptLibrary
 
     private static readonly string ChatPrompt = Load("chat");
 
-    public static string Chat(string project, string today)
+    private static readonly string WhatsAppPrompt = Load("whatsapp");
+
+    public static string Chat(string project, string today, bool onWhatsApp = false)
     {
-        return ChatPrompt.Replace("{{today}}", today, StringComparison.Ordinal).Replace("{{project}}", project, StringComparison.Ordinal);
+        var prompt = ChatPrompt.Replace("{{today}}", today, StringComparison.Ordinal).Replace("{{project}}", project, StringComparison.Ordinal);
+        return onWhatsApp ? prompt + "\n\n" + WhatsAppPrompt : prompt;
     }
 
     private static string Load(string name)

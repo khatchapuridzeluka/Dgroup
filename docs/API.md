@@ -136,6 +136,15 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 | `GET` | `/projects/{projectId}/chats/{id}` | Returns a conversation with the assistant. |
 | `POST` | `/projects/{projectId}/chats` | Asks the assistant and returns the conversation with its answer, the tools it used and the pages it is based on; a paid call of the language model. |
 
+## WhatsApp
+
+Open to Meta only: both answer 404 while WhatsApp is not configured, and every message must carry Meta's signature.
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/whatsapp/webhook` | Answers Meta's check of the webhook address with `hub.challenge`, when `hub.verify_token` matches `WhatsApp:VerifyToken`; 403 otherwise. |
+| `POST` | `/whatsapp/webhook` | Takes the messages Meta sends, checks the `X-Hub-Signature-256` signature against `WhatsApp:AppSecret` (401 when it is wrong) and queues them; the answers follow on WhatsApp. |
+
 ## Exchange rate
 
 | Method | Path | What it does |
