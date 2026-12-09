@@ -14,7 +14,7 @@ internal static class ToolText
 
     public static string Money(decimal amount, Currency currency)
     {
-        return (currency == Currency.USD ? "$" : "₾") + amount.ToString("#,0.##", Culture);
+        return (amount < 0 ? "-" : "") + (currency == Currency.USD ? "$" : "₾") + Math.Abs(amount).ToString("#,0.##", Culture);
     }
 
     public static string Usd(decimal amount)

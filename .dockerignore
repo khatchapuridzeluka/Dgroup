@@ -1,0 +1,13 @@
+*
+!.editorconfig
+!Directory.Build.props
+!global.json
+!stylecop.json
+!deploy/Caddyfile
+!frontend/
+!src/
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+**/bin/
+**/obj/

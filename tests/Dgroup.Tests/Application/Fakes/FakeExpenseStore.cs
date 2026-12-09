@@ -6,7 +6,7 @@ using Dgroup.Domain.Expenses;
 
 namespace Dgroup.Tests.Application.Fakes;
 
-/// <summary>Knows the filters by category and dates; the others need the database and are checked against it.</summary>
+/// <summary>Knows the filters by category, dates, kind and amount; the others need the database and are checked against it.</summary>
 public class FakeExpenseStore(FakeData data) : FakeStore(data), IExpenseStore
 {
     public Task<ExpensePage> GetPageAsync(Guid projectId, ExpenseQuery query, decimal usdRate, CancellationToken cancellationToken = default)
@@ -46,6 +46,13 @@ public class FakeExpenseStore(FakeData data) : FakeStore(data), IExpenseStore
     {
         return Totals(projectId, query, e => (e.Date, e.Currency, e.Supplier), (g, total) => total with { Supplier = g.Supplier },
             e => e.Supplier is not null);
+    }
+
+    public Task<IReadOnlyList<ExpenseTotal>> GetPayerTotalsAsync(
+        Guid projectId, ExpenseQuery query, CancellationToken cancellationToken = default)
+    {
+        return Totals(projectId, query, e => (e.Date, e.Currency, e.PaidBy), (g, total) => total with { PaidBy = g.PaidBy },
+            e => e.PaidBy is not null);
     }
 
     public Task<IReadOnlyList<ExpenseTotal>> GetNameTotalsAsync(
@@ -128,7 +135,8 @@ public class FakeExpenseStore(FakeData data) : FakeStore(data), IExpenseStore
             && (query.CategoryId is null || e.CategoryId == query.CategoryId)
             && (query.From is null || e.Date >= query.From)
             && (query.To is null || e.Date <= query.To)
-            && (query.IsConstruction is null || e.IsConstruction == query.IsConstruction));
+            && (query.IsConstruction is null || e.IsConstruction == query.IsConstruction)
+            && (query.WithoutAmount is null || e.Amount == 0 == query.WithoutAmount));
     }
 
     private decimal InGel(Expense expense, decimal usdRate)

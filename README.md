@@ -39,9 +39,12 @@ In Rider, open `Dgroup.sln`, add a Docker connection named `Docker` once (Settin
 
 The first start creates the tables and, when there is no project yet, imports the first `.xlsx` file in [`data/`](data/README.md), so the app opens with the real numbers. To start over, run `docker compose down -v` and start again.
 
-The assistant needs an Anthropic API key, kept in user-secrets and never in the repository. Everything else works without it.
+Sign-in is with Google, and only the allowed accounts get in, locally too. Use a Web application OAuth client (gradewise's works) with `http://localhost:5174/api/auth/signin-google` as an authorized redirect URI, and put its values and your email in user-secrets, never in the repository. The assistant also needs an Anthropic API key; everything else works without it.
 
 ```bash
+dotnet user-secrets set "Google:ClientId" "<client-id>" --project src/Dgroup.WebAPI
+dotnet user-secrets set "Google:ClientSecret" "<client-secret>" --project src/Dgroup.WebAPI
+dotnet user-secrets set "Auth:AllowedEmails:0" "<your Gmail>" --project src/Dgroup.WebAPI
 dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project src/Dgroup.WebAPI
 ```
 
@@ -92,13 +95,55 @@ dotnet test --project tests/Dgroup.Tests
 npm --prefix frontend run build      # type check and production build
 ```
 
+## Deployment
+
+D Group runs on the same VM as gradewise, at `https://dgroup.gradewise.ge`, with Docker Compose; everything is in `deploy/`:
+
+| Service | Image | Role |
+|---|---|---|
+| `web` | `deploy/web.Dockerfile` | Caddy serving the built React app (falling back to `index.html` for its routes) and passing `/api/*`, the live connection included, to the API with the prefix stripped, as Vite does locally. Not public: gradewise's Caddy owns ports 80 and 443, gets the HTTPS certificate for D Group's domain and passes its requests to `dgroup-web` over the shared Docker network `edge`. |
+| `app` | `deploy/api.Dockerfile` | The API on port 8080, reachable only from `web`. Runs as a non-root user and keeps the sign-in keys on the `app-data` volume, so sessions survive a restart. |
+| `migrate` | same as `app` | Runs once before `app` with `--migrate`: applies pending migrations and exits. |
+| `postgres` | `postgres:18` | The database, on the `postgres-data` volume, not published. |
+
+Before the first deploy:
+
+1. **DNS:** an `A` record for `dgroup.gradewise.ge` pointing at the VM's IP address.
+2. **Gradewise** deployed with the `edge` network and the `dgroup.gradewise.ge` block in its Caddyfile (both in gradewise's `deploy/`).
+3. **Google:** on the OAuth client, add `https://dgroup.gradewise.ge/api/auth/signin-google` as an authorized redirect URI.
+4. **On the VM:** `mkdir ~/Dgroup`, copy `deploy/.env.example` to `~/Dgroup/.env` and fill it in. If the repository is not under `khatchapuridzeluka`, add `IMAGE_PREFIX=ghcr.io/<owner>/dgroup`.
+
+The deployed copy runs in Production: no Swagger, no automatic migrations or workbook import on start, and the configuration comes only from `.env`. It starts empty: import the workbook on the **ექსელი** page, or copy the local database:
+
+```bash
+docker exec dgroup-postgres pg_dump -U dgroup -Fc dgroup > dgroup.dump                    # on this computer
+docker compose exec -T postgres pg_restore -U dgroup -d dgroup --clean --if-exists < dgroup.dump   # on the VM, in ~/Dgroup
+```
+
+### Continuous deployment
+
+`.github/workflows/ci.yml` runs on every push and pull request to `master`:
+
+| Job | What it does |
+|---|---|
+| Backend tests | `dotnet test` on Ubuntu. No test calls a paid model. |
+| Frontend build | `npm ci`, the type check and production build, then `caddy validate` on `deploy/Caddyfile`. |
+| Build and push images | Push to `master` only, after both checks pass: builds `deploy/api.Dockerfile` and `deploy/web.Dockerfile` and pushes them to GitHub's registry as `ghcr.io/<owner>/dgroup-api` and `-web`, tagged `latest` and with the commit. |
+| Deploy to the VM | Only when the repository has the `VM_HOST` secret (without it the deploy shows as skipped). Over SSH: checks that `.env` and the `edge` network exist, copies `deploy/docker-compose.yml` into `~/Dgroup`, logs in to the registry with the run's short-lived token, pulls the images tagged with the commit, runs `docker compose up -d` (the `migrate` service applies new migrations first) and logs out. The VM needs no copy of the repository. |
+
+One-time setup, the same as gradewise's (the same deploy key works):
+
+1. **Repository secrets** (GitHub → Settings → Secrets and variables → Actions): `VM_SSH_KEY` (the deploy key's private key), `VM_HOST` (the VM's IP address; without it the deploy is skipped), `VM_USER` (the VM user, in the `docker` group) and, optionally, `VM_HOST_KEY`. If the folder on the VM is not `~/Dgroup`, set the variable `VM_APP_DIR`.
+2. **An environment** named `production` (Settings → Environments), where a required reviewer can be added to approve each deploy.
+
 ## Data and privacy
 
-- The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses, units, and buyers' names with their payments. Phone numbers are never sent. The tools only read.
+- The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses with their payers, units, buyers' names with their payments, the budget, and the partners and lenders. Phone numbers are never sent. The tools only read.
 - The workbook has buyers' names and phone numbers. Everything in `data/` except its README is git-ignored; keep it that way.
-- **There is no sign-in yet.** The API and the database listen only on this computer. Do not put them on a server or open them to the network before sign-in and roles are added. The name at the bottom of the menu only says who made a change; it is not a login.
+- **Sign-in:** every page and endpoint needs a Google account from `Auth:AllowedEmails`; only `/health` and the sign-in routes are open. The history and the assistant record the signed-in name. There are no roles yet: everyone allowed can change everything.
+- The deployed database lives only on the VM, in a Docker volume. Secrets live only in user-secrets locally and in `.env` on the VM; CI never sees them.
 - The database password in `appsettings.Development.json` and `docker-compose.yml` is for local development only.
 
 ## What is left out
 
-From the [specification](docs/SPECIFICATION.md), on purpose, for later: sign-in and roles, AI, the Telegram bot and receipt photos, alerts about late buyers, payment schedules, contracts and receipts as PDF and the cash-flow forecast.
+From the [specification](docs/SPECIFICATION.md), on purpose, for later: roles, the Telegram bot and receipt photos, alerts about late buyers, payment schedules, contracts and receipts as PDF and the cash-flow forecast.

@@ -1,8 +1,8 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { Check, ChevronsUpDown, Menu, MessageSquare, Plus, Search, X } from "lucide-react";
-import { type DataChange, setUserName, userName } from "../api/client";
-import { useProjects } from "../api/hooks";
+import { Check, ChevronsUpDown, LogOut, Menu, MessageSquare, Plus, Search, X } from "lucide-react";
+import { type DataChange } from "../api/client";
+import { useCurrentUser, useProjects, useSignOut } from "../api/hooks";
 import { useLiveState, useLiveUpdates } from "../api/live";
 import { mainSections, type Section, toolSections } from "../navigation";
 import { recall, remember } from "../storage";
@@ -12,7 +12,7 @@ import { CreateProvider, useCreate } from "./CreateDialog";
 import { recordTitle, useProject, useProjectId } from "./project";
 import { SearchDialog } from "./SearchDialog";
 import { showToast } from "./toasts";
-import { Button, Field, IconButton, Input, MenuItem, Popover } from "./ui";
+import { Button, IconButton, MenuItem, Popover } from "./ui";
 
 /** Where the assistant fits beside the page; on narrower screens it would cover it, so it starts closed there. */
 const WideScreen = "(min-width: 1280px)";
@@ -283,45 +283,39 @@ function LanguageButton() {
 
 function UserMenu() {
   const t = useText();
-  const [name, setName] = useState(userName);
+  const user = useCurrentUser().data;
+  const signOut = useSignOut();
+  const label = user?.name ?? user?.email ?? "";
   return (
     <Popover
       className="w-72 p-4"
-      defaultOpen={name === "" && window.innerWidth >= 1024}
       trigger={(props) => (
         <button
           type="button"
           {...props}
-          title={name === "" ? t.shell.whoAreYou : name}
-          aria-label={name === "" ? t.shell.whoAreYou : name}
-          className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold ${name === "" ? "bg-neutral-strong text-subtle" : "bg-brand-deep text-white"}`}
+          title={label}
+          aria-label={label}
+          className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-brand-deep text-[13px] font-semibold text-white"
         >
-          {name === "" ? "?" : name.trim().slice(0, 1)}
+          {user?.pictureUrl ? <img src={user.pictureUrl} alt="" referrerPolicy="no-referrer" className="h-8 w-8" /> : label.trim().slice(0, 1)}
         </button>
       )}
     >
       {(close) => (
-        <form
-          onSubmit={(event: FormEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            const typed = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-            setUserName(typed);
-            setName(typed);
-            close();
-          }}
-        >
-          <Field label={t.shell.whoAreYou} hint={t.shell.whoHint}>
-            {(field) => <Input {...field} name="name" defaultValue={name} maxLength={80} />}
-          </Field>
+        <div>
+          <p className="text-xs text-faint">{t.auth.signedInAs}</p>
+          {user?.name && <p className="mt-1 font-medium text-ink">{user.name}</p>}
+          <p className="break-all text-sm text-subtle">{user?.email}</p>
           <div className="mt-3 flex justify-end gap-2">
             <Button variant="subtle" onClick={close}>
               {t.common.close}
             </Button>
-            <Button variant="primary" type="submit">
-              {t.common.save}
+            <Button variant="default" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+              <LogOut className="h-4 w-4" aria-hidden />
+              {t.auth.signOut}
             </Button>
           </div>
-        </form>
+        </div>
       )}
     </Popover>
   );

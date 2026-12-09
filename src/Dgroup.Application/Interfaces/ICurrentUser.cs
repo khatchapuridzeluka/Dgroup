@@ -1,6 +1,6 @@
 namespace Dgroup.Application.Interfaces;
 
-/// <summary>Who is working. There is no sign-in yet, so it is the name the person chose in the interface.</summary>
+/// <summary>Who is working: the signed-in user.</summary>
 public interface ICurrentUser
 {
     string Name { get; }

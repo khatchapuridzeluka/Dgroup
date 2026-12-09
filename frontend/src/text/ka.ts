@@ -255,6 +255,15 @@ export const ka = {
     showChart: "დიაგრამად",
   },
 
+  auth: {
+    prompt: "გასაგრძელებლად შედი Google-ის ანგარიშით.",
+    signIn: "Google-ით შესვლა",
+    checking: "მოწმდება შესვლა…",
+    notAllowed: "ამ Google-ის ანგარიშს D Group-ში შესვლის უფლება არ აქვს. შედი ნებადართული ანგარიშით.",
+    failed: "Google-ით შესვლა ვერ დასრულდა. სცადე თავიდან.",
+    signedInAs: "შესული ხარ როგორც",
+    signOut: "გასვლა",
+  },
   shell: {
     search: "ძებნა",
     create: "შექმნა",
@@ -268,8 +277,6 @@ export const ka = {
     language: "English",
     switchProject: "პროექტის შეცვლა",
     newProject: "ახალი პროექტი",
-    whoAreYou: "რა გქვია?",
-    whoHint: "ისტორიაში გამოჩნდება, ვინ რა შეცვალა.",
     changedByOther: (by: string, what: string) => `${by}: ${what}`,
     changedCount: (title: string, count: number) => (count > 1 ? `${title} და კიდევ ${count - 1}` : title),
   },

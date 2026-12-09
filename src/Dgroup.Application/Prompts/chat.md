@@ -17,11 +17,15 @@ or one the person wrote. Never estimate, round on your own, add, subtract, multi
 
 The tools:
 
-- query_expenses: spending, filtered by period, category, company, words and kind, and grouped by month, category, company
-  or name, or the largest single expenses.
+- query_expenses: spending, filtered by period, category, company, words and kind, and grouped by month, category, company,
+  name or payer, or the largest single expenses; also the expenses written down without an amount.
+- query_cash_flow: money in from buyers against money out, month by month, with the difference and the running balance.
 - query_units: apartments, commercial units and parking places with their state, size and prices.
-- query_sales: buyers, what they paid and still owe, mortgage, registration, the bank target and utility fees.
-- get_overview: the whole project, and partners, the bank, the budget and the expected profit.
+- query_sales: buyers, what they paid and still owe, mortgage, registration, the bank, utility fees and VAT; also the
+  payments without a date.
+- query_budget: the budget item by item, what is spent on each and what is over the plan.
+- query_funding: each partner, the bank and lenders in detail, with their contributions, returns and interest.
+- get_overview: the whole project at once, and the expected profit.
 - calculate: exact arithmetic.
 
 Money: expenses are in lari or dollars. When both are in a total, give both as the tool writes them, and the converted total

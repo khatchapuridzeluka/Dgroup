@@ -1,0 +1,182 @@
+# Every push and pull request: the backend tests, the frontend type check and build, and a check of the Caddyfile. A
+# push to master then builds both app images, pushes them to GitHub's registry and deploys them to the VM over SSH.
+# Setup (repository secrets, the VM's .env): README, "Continuous deployment".
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/dgroup
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test --project tests/Dgroup.Tests
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm --prefix frontend ci
+
+      - name: Type check and build
+        run: npm --prefix frontend run build
+
+      - name: Check the Caddyfile
+        run: docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  images:
+    name: Build and push images
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: api
+            dockerfile: deploy/api.Dockerfile
+          - name: web
+            dockerfile: deploy/web.Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lowercase the image name
+        id: image
+        run: echo "prefix=${IMAGE_PREFIX,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ${{ steps.image.outputs.prefix }}-${{ matrix.name }}:latest
+            ${{ steps.image.outputs.prefix }}-${{ matrix.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  deploy-target:
+    name: Check deploy target
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: |
+          if [ -n "$VM_HOST" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The VM_HOST secret is not set in this repository, so the deploy is skipped."
+          fi
+
+  deploy:
+    name: Deploy to the VM
+    needs: [images, deploy-target]
+    if: needs.deploy-target.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy the compose file, pull the new images and restart the stack
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          HOST_KEY: ${{ secrets.VM_HOST_KEY }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+          VM_APP_DIR: ${{ vars.VM_APP_DIR || '~/Dgroup' }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::VM_SSH_KEY is not a readable private key: paste the whole file, from the BEGIN line to the END line."
+            exit 1
+          fi
+          if [ -n "$HOST_KEY" ]; then
+            printf '%s %s\n' "$VM_HOST" "$HOST_KEY" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H "$VM_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          remote() { ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$VM_USER@$VM_HOST" "$@"; }
+
+          remote bash -s -- "$VM_APP_DIR" <<'SCRIPT'
+          set -euo pipefail
+          dir="${1/#\~/$HOME}"
+          mkdir -p "$dir"
+          if [ ! -f "$dir/.env" ]; then
+            echo "::error::$dir/.env is missing: copy deploy/.env.example there and fill it in."
+            exit 1
+          fi
+          if ! docker network inspect edge > /dev/null 2>&1; then
+            echo "::error::The Docker network 'edge' does not exist: deploy gradewise with its edge network first."
+            exit 1
+          fi
+          SCRIPT
+          remote "cat > $VM_APP_DIR/docker-compose.yml" < deploy/docker-compose.yml
+
+          printf '%s' "$REGISTRY_TOKEN" | remote docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
+          remote bash -s -- "$VM_APP_DIR" "$COMMIT" <<'SCRIPT'
+          set -euo pipefail
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          cd "${1/#\~/$HOME}"
+          export IMAGE_TAG="$2"
+          docker compose pull web app migrate
+          docker compose up -d --no-build --remove-orphans
+          docker image prune -f
+          SCRIPT

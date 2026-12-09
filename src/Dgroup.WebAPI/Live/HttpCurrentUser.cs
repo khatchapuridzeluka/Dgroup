@@ -1,11 +1,11 @@
+using System.Security.Claims;
 using Dgroup.Application.Interfaces;
 
 namespace Dgroup.WebAPI.Live;
 
-/// <summary>Reads who is working from the headers the frontend sends; the name is percent-encoded because headers are ASCII.</summary>
+/// <summary>Who is working: the signed-in Google account's name, or its email when it has none.</summary>
 public class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
-    public const string NameHeader = "X-User-Name";
     public const string ClientHeader = "X-Client-Id";
 
     private const string Program = "D Group";
@@ -17,12 +17,12 @@ public class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     {
         get
         {
-            if (accessor.HttpContext is null)
+            if (accessor.HttpContext is not { } context)
             {
                 return Program;
             }
 
-            var name = Uri.UnescapeDataString(Header(NameHeader) ?? "").Trim();
+            var name = (context.User.FindFirstValue(ClaimTypes.Name) ?? context.User.FindFirstValue(ClaimTypes.Email) ?? "").Trim();
             return name.Length == 0 ? Unknown : name[..Math.Min(name.Length, MaxNameLength)];
         }
     }
@@ -31,13 +31,8 @@ public class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     {
         get
         {
-            var id = Header(ClientHeader);
+            var id = accessor.HttpContext?.Request.Headers[ClientHeader].FirstOrDefault();
             return id is null ? null : id[..Math.Min(id.Length, MaxClientLength)];
         }
-    }
-
-    private string? Header(string name)
-    {
-        return accessor.HttpContext?.Request.Headers[name].FirstOrDefault();
     }
 }

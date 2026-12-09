@@ -15,4 +15,6 @@ public record ExpenseTotal
     public Guid? CategoryId { get; init; }
     public string? Name { get; init; }
     public string? Supplier { get; init; }
+
+    public string? PaidBy { get; init; }
 }

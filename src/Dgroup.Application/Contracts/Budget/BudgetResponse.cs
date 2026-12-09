@@ -8,4 +8,7 @@ public record BudgetResponse
     public required decimal Planned { get; init; }
     public required decimal Spent { get; init; }
     public required decimal Remaining { get; init; }
+
+    /// <summary>Lari per dollar the totals were converted at: the latest known rate.</summary>
+    public required decimal UsdRate { get; init; }
 }

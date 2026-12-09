@@ -1,5 +1,4 @@
 import createClient, { type Middleware } from "openapi-fetch";
-import { recall, remember } from "../storage";
 import type { components, paths } from "./schema";
 
 type Schemas = components["schemas"];
@@ -63,6 +62,7 @@ export type Chat = Schemas["ChatResponse"];
 export type ChatMessage = Schemas["ChatMessageResponse"];
 export type DataChange = Schemas["DataChange"];
 export type ErrorCode = Schemas["ErrorCode"];
+export type CurrentUser = Schemas["CurrentUserResponse"];
 
 export class ApiError extends Error {
   constructor(
@@ -77,14 +77,9 @@ export class ApiError extends Error {
 /** This window, so a change made here is not announced here. */
 export const clientId = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-export const userName = () => recall("user") ?? "";
+export const requestHeaders = (): Record<string, string> => ({ "X-Client-Id": clientId });
 
-export const setUserName = (name: string) => remember("user", name.trim());
-
-export const requestHeaders = (): Record<string, string> => ({
-  "X-Client-Id": clientId,
-  ...(userName() === "" ? {} : { "X-User-Name": encodeURIComponent(userName()) }),
-});
+export const signInUrl = (returnUrl: string) => `/api/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`;
 
 const identify: Middleware = {
   onRequest({ request }) {

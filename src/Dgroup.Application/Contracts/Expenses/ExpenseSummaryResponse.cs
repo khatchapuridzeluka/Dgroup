@@ -25,6 +25,9 @@ public record ExpenseSummaryResponse
     /// <summary>The expense names with the largest totals.</summary>
     public required IReadOnlyList<NameTotal> Names { get; init; }
 
+    /// <summary>Who paid, largest first; expenses without a payer are left out.</summary>
+    public required IReadOnlyList<PayerTotal> Payers { get; init; }
+
     public required MoneyTotal Construction { get; init; }
 
     /// <summary>What is not a construction expense.</summary>

@@ -60,6 +60,7 @@ public class ExpenseService : IExpenseService
         var byCategory = await _expenses.GetCategoryTotalsAsync(projectId, query, cancellationToken);
         var suppliers = await _expenses.GetSupplierTotalsAsync(projectId, query, cancellationToken);
         var names = await _expenses.GetNameTotalsAsync(projectId, query, cancellationToken);
+        var payers = await _expenses.GetPayerTotalsAsync(projectId, query, cancellationToken);
         var largest = await _expenses.GetPageAsync(projectId,
             query with { Sort = ExpenseSort.Amount, Ascending = false, Page = 1, PageSize = LargestCount }, rates.Latest, cancellationToken);
         var total = MoneyTotals.Of(byCategory, rates);
@@ -86,6 +87,12 @@ public class ExpenseService : IExpenseService
                 .GroupBy(t => t.Name!)
                 .Select(g => new NameTotal { Name = g.Key, Total = MoneyTotals.Of(g, rates) })
                 .OrderByDescending(n => n.Total.AllInUsd)
+                .Take(RankedCount)
+                .ToList(),
+            Payers = payers
+                .GroupBy(t => t.PaidBy!)
+                .Select(g => new PayerTotal { PaidBy = g.Key, Total = MoneyTotals.Of(g, rates) })
+                .OrderByDescending(p => p.Total.AllInUsd)
                 .Take(RankedCount)
                 .ToList(),
             Construction = await OfKindAsync(projectId, query, true, rates, cancellationToken),

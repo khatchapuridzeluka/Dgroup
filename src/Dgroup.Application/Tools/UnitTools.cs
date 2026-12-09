@@ -23,11 +23,13 @@ public class UnitTools
     [Description(
         "The project's apartments, commercial units and parking places, the same as the Units page: how many of each type are "
         + "sold, free, reserved or bartered with their area and value, then the units that match the filters, sorted and ranked, "
-        + "each with its floor, area, price, price per square metre, state, buyer and what the buyer still owes. Prices are in dollars.")]
+        + "each with its floor, area, price, price per square metre, state, buyer and what the buyer still owes. missing finds units "
+        + "without a price or an area. Prices are in dollars.")]
     public async Task<string> QueryUnitsAsync(
         [Description("apartment, commercial or parking; leave out for all")] string? type,
         [Description("free, sold, reserved or barter; leave out for all")] string? status,
         [Description("Only this floor")] int? floor,
+        [Description("price or area: only units without one; leave out for all")] string? missing,
         [Description("number, price, area or perM2; number when left out. price, area and perM2 put the largest first")] string? sortBy,
         [Description("How many units to list, 1 to 60; 20 when left out")] int? top,
         CancellationToken cancellationToken)
@@ -56,6 +58,12 @@ public class UnitTools
 
         var units = list.Units
             .Where(u => (unitType is null || u.Type == unitType) && (unitStatus is null || u.Status == unitStatus) && (floor is null || u.Floor == floor))
+            .Where(u => (missing ?? "").Trim().ToLowerInvariant() switch
+            {
+                "price" => u.Price is null,
+                "area" => u.Area is null,
+                _ => true,
+            })
             .ToList();
         var sorted = (sortBy ?? "number").Trim().ToLowerInvariant() switch
         {

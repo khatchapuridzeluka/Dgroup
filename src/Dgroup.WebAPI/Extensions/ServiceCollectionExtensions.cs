@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Security.Claims;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Dgroup.Application.Interfaces;
 using Dgroup.Application.Interfaces.Services;
@@ -7,11 +10,17 @@ using Dgroup.Infrastructure.Excel;
 using Dgroup.Infrastructure.ExchangeRates;
 using Dgroup.Infrastructure.LanguageModel;
 using Dgroup.Infrastructure.Persistence;
+using Dgroup.WebAPI.Authentication;
 using Dgroup.WebAPI.Background;
 using Dgroup.WebAPI.ExceptionHandling;
 using Dgroup.WebAPI.Live;
 using Dgroup.WebAPI.OpenApi;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Serilog;
 
@@ -26,12 +35,110 @@ public static class ServiceCollectionExtensions
         services.AddSerilogLogging(configuration);
         services.AddErrorHandling();
         services.AddSwagger();
+        services.AddUserAuthentication(configuration);
         services.AddLiveUpdates();
         services.AddApplicationServices();
         services.AddPersistence(configuration);
         services.AddExcel();
         services.AddExchangeRates();
         services.AddChat(configuration);
+
+        return services;
+    }
+
+    public static IServiceCollection AddUserAuthentication(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<UserAccessOptions>(configuration.GetSection(UserAccessOptions.SectionName));
+
+        var dataProtection = services.AddDataProtection();
+        var keysFolder = configuration["DataProtection:KeysFolder"];
+        if (!string.IsNullOrWhiteSpace(keysFolder))
+        {
+            dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysFolder));
+        }
+
+        var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.Cookie.Name = UserAuthentication.SessionCookieName;
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.ExpireTimeSpan = TimeSpan.FromDays(7);
+                options.SlidingExpiration = true;
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnValidatePrincipal = async context =>
+                {
+                    var access = context.HttpContext.RequestServices.GetRequiredService<IOptionsMonitor<UserAccessOptions>>().CurrentValue;
+                    if (!access.IsAllowed(context.Principal))
+                    {
+                        context.RejectPrincipal();
+                        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    }
+                };
+            });
+
+        if (configuration["Google:ClientId"] is { Length: > 0 } clientId
+            && configuration["Google:ClientSecret"] is { Length: > 0 } clientSecret)
+        {
+            authentication.AddOAuth(UserAuthentication.GoogleScheme, options =>
+            {
+                options.ClientId = clientId;
+                options.ClientSecret = clientSecret;
+                options.CallbackPath = UserAuthentication.CallbackPath;
+                options.AuthorizationEndpoint = "https://accounts.google.com/o/oauth2/v2/auth";
+                options.TokenEndpoint = "https://oauth2.googleapis.com/token";
+                options.UserInformationEndpoint = "https://openidconnect.googleapis.com/v1/userinfo";
+                options.UsePkce = true;
+                options.SaveTokens = false;
+                options.Scope.Add("openid");
+                options.Scope.Add("email");
+                options.Scope.Add("profile");
+                options.ClaimActions.MapJsonKey(ClaimTypes.NameIdentifier, "sub");
+                options.ClaimActions.MapJsonKey(ClaimTypes.Email, "email");
+                options.ClaimActions.MapJsonKey(UserAuthentication.EmailVerifiedClaim, "email_verified");
+                options.ClaimActions.MapJsonKey(ClaimTypes.Name, "name");
+                options.ClaimActions.MapJsonKey(UserAuthentication.PictureClaim, "picture");
+                options.Events.OnCreatingTicket = async context =>
+                {
+                    using var request = new HttpRequestMessage(HttpMethod.Get, context.Options.UserInformationEndpoint);
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", context.AccessToken);
+                    using var response = await context.Backchannel.SendAsync(request, context.HttpContext.RequestAborted);
+                    response.EnsureSuccessStatusCode();
+                    using var user = JsonDocument.Parse(await response.Content.ReadAsStringAsync(context.HttpContext.RequestAborted));
+                    context.RunClaimActions(user.RootElement);
+                };
+                options.Events.OnTicketReceived = context =>
+                {
+                    var access = context.HttpContext.RequestServices.GetRequiredService<IOptionsMonitor<UserAccessOptions>>().CurrentValue;
+                    if (!access.IsAllowed(context.Principal))
+                    {
+                        context.Response.Redirect($"{UserAuthentication.SignInPage}?error=not-allowed");
+                        context.HandleResponse();
+                    }
+
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRemoteFailure = context =>
+                {
+                    context.Response.Redirect($"{UserAuthentication.SignInPage}?error=failed");
+                    context.HandleResponse();
+                    return Task.CompletedTask;
+                };
+            });
+        }
+
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         return services;
     }
@@ -90,6 +197,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<SalesTools>();
         services.AddScoped<OverviewTools>();
         services.AddScoped<CalculatorTools>();
+        services.AddScoped<CashFlowTools>();
+        services.AddScoped<BudgetTools>();
+        services.AddScoped<FundingTools>();
 
         return services;
     }

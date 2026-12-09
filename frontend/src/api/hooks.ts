@@ -28,6 +28,17 @@ import {
 
 const projectKey = (projectId: string, ...rest: unknown[]) => ["projects", projectId, ...rest];
 
+export const useCurrentUser = () =>
+  useQuery({ queryKey: ["auth", "me"], queryFn: () => unwrap(api.GET("/auth/me")), retry: false, staleTime: Infinity });
+
+export const useSignOut = () =>
+  useMutation({
+    mutationFn: () => unwrap(api.POST("/auth/logout")),
+    onSuccess: () => {
+      window.location.assign("/sign-in");
+    },
+  });
+
 export const useProjects = () => useQuery({ queryKey: ["projects"], queryFn: () => unwrap(api.GET("/projects")) });
 
 export const useLatestRate = () =>

@@ -164,6 +164,15 @@ export const en: Dictionary = {
     showChart: "Show as a chart",
   },
 
+  auth: {
+    prompt: "Sign in with your Google account to continue.",
+    signIn: "Sign in with Google",
+    checking: "Checking sign-in…",
+    notAllowed: "This Google account is not allowed to use D Group. Sign in with an allowed account.",
+    failed: "Google sign-in did not complete. Try again.",
+    signedInAs: "Signed in as",
+    signOut: "Sign out",
+  },
   shell: {
     search: "Search",
     create: "Create",
@@ -177,8 +186,6 @@ export const en: Dictionary = {
     language: "ქართული",
     switchProject: "Switch project",
     newProject: "New project",
-    whoAreYou: "What is your name?",
-    whoHint: "The history shows who changed what.",
     changedByOther: (by, what) => `${by}: ${what}`,
     changedCount: (title, count) => (count > 1 ? `${title} and ${count - 1} more` : title),
   },

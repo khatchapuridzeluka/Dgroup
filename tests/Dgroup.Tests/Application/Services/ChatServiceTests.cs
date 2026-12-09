@@ -20,7 +20,7 @@ public class ChatServiceTests
         _chats = new FakeChatStore(_data);
         var tools = new ChatTools(_data);
         _service = new ChatService(new FakeProjectStore(_data), _chats, _model, new FakeCurrentUser(), new FakeTimeProvider(), tools.Context,
-            tools.Expenses, tools.Units, tools.Sales, tools.Overview, tools.Calculator);
+            tools.Expenses, tools.Units, tools.Sales, tools.Overview, tools.Calculator, tools.CashFlow, tools.Budget, tools.Funding);
         _context = tools.Context;
     }
 
@@ -48,7 +48,7 @@ public class ChatServiceTests
 
         var chat = await AskAsync("რაზე დავხარჯეთ ყველაზე მეტი?");
 
-        Assert.Equal(5, _model.Tools.Count);
+        Assert.Equal(8, _model.Tools.Count);
         Assert.Equal(["query_expenses"], chat.Messages[1].Tools);
         Assert.Equal("view=charts", Assert.Single(chat.Messages[1].Links).Query);
         Assert.Empty(chat.Messages[0].Tools);

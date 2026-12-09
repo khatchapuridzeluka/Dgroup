@@ -65,6 +65,19 @@ public class ExpenseStore(AppDbContext db) : IExpenseStore
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ExpenseTotal>> GetPayerTotalsAsync(
+        Guid projectId, ExpenseQuery query, CancellationToken cancellationToken = default)
+    {
+        return await Matching(projectId, query)
+            .Where(e => e.PaidBy != null)
+            .GroupBy(e => new { e.Date, e.PaidBy, e.Currency })
+            .Select(g => new ExpenseTotal
+            {
+                Date = g.Key.Date, Currency = g.Key.Currency, Count = g.Count(), Amount = g.Sum(e => e.Amount), PaidBy = g.Key.PaidBy,
+            })
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ExpenseTotal>> GetNameTotalsAsync(
         Guid projectId, ExpenseQuery query, CancellationToken cancellationToken = default)
     {

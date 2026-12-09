@@ -1,9 +1,11 @@
-import { StrictMode } from "react";
+import { type ReactNode, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import "./index.css";
+import { ApiError } from "./api/client";
 import { Layout } from "./components/Layout";
+import { RequireSignIn } from "./components/RequireSignIn";
 import { ToastHost } from "./components/ToastHost";
 import { showToast } from "./components/toasts";
 import { BudgetPage } from "./pages/BudgetPage";
@@ -17,12 +19,27 @@ import { OverviewPage } from "./pages/OverviewPage";
 import { PartnersPage } from "./pages/PartnersPage";
 import { SalesPage } from "./pages/SalesPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SignInPage } from "./pages/SignInPage";
 import { UnitsPage } from "./pages/UnitsPage";
 import { currentText, errorText, TextProvider } from "./text";
 
-const queryClient = new QueryClient({
+const onUnauthorized = (error: Error) => {
+  const wasSignedIn = queryClient.getQueryData(["auth", "me"]) !== undefined;
+  if (error instanceof ApiError && error.status === 401 && wasSignedIn) {
+    queryClient.removeQueries({ queryKey: ["auth", "me"], exact: true });
+    window.location.assign(`/sign-in?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+  }
+};
+
+const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: onUnauthorized }),
   mutationCache: new MutationCache({
     onError: (error, _input, _context, mutation) => {
+      onUnauthorized(error);
+      if (error instanceof ApiError && error.status === 401) {
+        return;
+      }
+
       if (mutation.meta?.quiet !== true) {
         showToast({ tone: "bad", text: errorText(currentText(), error) });
       }
@@ -33,12 +50,15 @@ const queryClient = new QueryClient({
   },
 });
 
+const signedIn = (page: ReactNode) => <RequireSignIn>{page}</RequireSignIn>;
+
 const router = createBrowserRouter([
-  { path: "/", element: <HomePage /> },
-  { path: "/new", element: <NewProjectPage /> },
+  { path: "/sign-in", element: <SignInPage /> },
+  { path: "/", element: signedIn(<HomePage />) },
+  { path: "/new", element: signedIn(<NewProjectPage />) },
   {
     path: "/p/:projectId",
-    element: <Layout />,
+    element: signedIn(<Layout />),
     children: [
       { index: true, element: <OverviewPage /> },
       { path: "expenses", element: <ExpensesPage /> },

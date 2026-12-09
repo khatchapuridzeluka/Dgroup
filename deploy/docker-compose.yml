@@ -1,0 +1,80 @@
+# The deployed stack, on the same VM as gradewise. A push to master deploys it through .github/workflows/ci.yml, which
+# copies this file to the VM, pulls the images CI built (tagged with the commit) and runs docker compose up -d. By hand,
+# on the VM from the folder holding this file and .env: docker compose pull, then docker compose up -d. Settings come
+# from .env next to it (never in the repository); see deploy/.env.example.
+# The "web" service has no ports: gradewise's Caddy reaches it as dgroup-web on the external "edge" network, which
+# gradewise's compose creates, so gradewise must be deployed with that network first.
+name: dgroup
+
+x-api: &api
+  build:
+    context: ..
+    dockerfile: deploy/api.Dockerfile
+  image: ${IMAGE_PREFIX:-ghcr.io/khatchapuridzeluka/dgroup}-api:${IMAGE_TAG:-latest}
+  environment:
+    ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=dgroup;Username=dgroup;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};GSS Encryption Mode=Disable
+    Anthropic__ApiKey: ${ANTHROPIC_API_KEY:-}
+    Google__ClientId: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
+    Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET in .env}
+    Auth__AllowedEmails__0: ${ALLOWED_EMAIL_1:?Set ALLOWED_EMAIL_1 in .env}
+    Auth__AllowedEmails__1: ${ALLOWED_EMAIL_2:-}
+    Auth__AllowedEmails__2: ${ALLOWED_EMAIL_3:-}
+    DataProtection__KeysFolder: /data/keys
+    Serilog__MinimumLevel__Override__Microsoft.EntityFrameworkCore.Database.Command: Warning
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    image: ${IMAGE_PREFIX:-ghcr.io/khatchapuridzeluka/dgroup}-web:${IMAGE_TAG:-latest}
+    networks:
+      default:
+      edge:
+        aliases:
+          - dgroup-web
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  app:
+    <<: *api
+    volumes:
+      - app-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  migrate:
+    <<: *api
+    command: ["--migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: dgroup
+      POSTGRES_USER: dgroup
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dgroup -d dgroup"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  app-data:
+  postgres-data:

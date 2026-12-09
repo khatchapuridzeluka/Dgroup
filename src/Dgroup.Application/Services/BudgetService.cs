@@ -36,6 +36,7 @@ public class BudgetService : IBudgetService
             Planned = items.Sum(i => Money.InUsd(i.Amount, i.Currency, rates.Latest)),
             Spent = budget.Sum(i => MoneyTotals.Of(Matching(i, names), rates).AllInUsd),
             Remaining = items.Sum(i => Money.InUsd(i.Remaining, i.Currency, rates.Latest)),
+            UsdRate = rates.Latest,
         };
     }
 

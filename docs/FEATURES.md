@@ -4,6 +4,7 @@ What each page does and the rules behind its figures. Every total here comes fro
 
 ## Everywhere
 
+- **Sign-in.** Every page needs a Google account from the allowed list; anyone else sees why they cannot get in. The session lasts a week of use. The menu at the bottom shows who is signed in and signs out; the history and the assistant record that name.
 - **Adding.** "შექმნა" in the header or the key `C` opens one window for everything: an expense, a buyer's payment, a sale or reservation, a unit, money of a partner or bank, a planned cost, a calculation. With "კიდევ ერთის დამატება" it stays open for the next one.
 - **Changing in place.** A cell becomes a field with a click, `Enter`, `F2` or simply typing. `Enter` saves and goes down, `Tab` saves and goes on, `Escape` keeps the old value, the arrow keys walk from cell to cell.
 - **Amounts** may be sums: `12*35+100`. Spaces, thousands separators and the comma of the Georgian keyboard are understood. **Dates** may be short: `7` is this month, `7.12` this year; the arrow keys move a day.
@@ -79,11 +80,14 @@ Every change with who, when, the old and the new value, filtered by kind and act
 
 ## Assistant (ასისტენტი)
 
-- A chat beside the page, answered by Claude Sonnet. It reads the project through five tools and cannot change anything:
-  - `query_expenses`: expenses filtered by period, category, company, words and kind, grouped by month, category, company or name, or the largest single ones. Every row comes ranked, with lari, dollars, both together at the rate of each day, and its share.
-  - `query_units`: units by type, state and floor, sorted by number, price, area or price per m², with the totals of each type.
-  - `query_sales`: deals by buyer and state, sorted by debt, paid, price or unit, with the totals, the bank and utility fees; every payment when three deals or fewer match. No phone numbers.
-  - `get_overview`: sales, spending, units, partners, the bank, the budget and the expected profit.
+- A chat beside the page, answered by Claude Sonnet. It reads the project through eight tools and cannot change anything:
+  - `query_expenses`: expenses filtered by period, category, company, words and kind, grouped by month, category, company, name or payer, or the largest single ones; `missing=amount` finds those written down without an amount. Every row comes ranked, with lari, dollars, both together at the rate of each day, and its share.
+  - `query_cash_flow`: buyers' payments against expenses month by month, in dollars, with the difference, its rank and the running balance. Undated payments and partners' money have no month, so they are given as totals.
+  - `query_units`: units by type, state and floor, sorted by number, price, area or price per m², with the totals of each type; `missing=price|area` finds the gaps.
+  - `query_sales`: deals by buyer and state, sorted by debt, paid, price, unit or unpaid VAT, with the totals, the bank, utility fees and VAT (the amounts it is due on); every payment when three deals or fewer match, and `missing=date` lists the payments without a date. No phone numbers.
+  - `query_budget`: every budget item with what is planned, spent, left and over, ranked in dollars.
+  - `query_funding`: each partner, the bank and lenders with their share of the profit; for one of them every contribution and return, and the interest by year.
+  - `get_overview`: sales, spending, units, partners, the bank, the budget and the expected profit at once.
   - `calculate`: exact arithmetic, so the model never works a number out itself.
 - Every number in an answer must come from a tool or from the question. Under the answer are the pages it is based on, opened with the same filters, and a note when the calculator was used. One answer may call tools at most 10 times.
 - **Saved:** every conversation is in the database (`chat_conversations`, `chat_messages`), with who asked. Only its newest 20 messages are sent, so a long one does not cost more and more.

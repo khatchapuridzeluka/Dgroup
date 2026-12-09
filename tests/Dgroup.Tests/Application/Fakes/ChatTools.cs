@@ -24,6 +24,9 @@ public class ChatTools
         Sales = new SalesTools(deals, Context);
         Overview = new OverviewTools(dashboard, funding, budget, Context);
         Calculator = new CalculatorTools(Context);
+        CashFlow = new CashFlowTools(dashboard, funding, Context);
+        Budget = new BudgetTools(budget, Context);
+        Funding = new FundingTools(funding, Context);
     }
 
     public ChatContext Context { get; } = new();
@@ -37,4 +40,10 @@ public class ChatTools
     public OverviewTools Overview { get; }
 
     public CalculatorTools Calculator { get; }
+
+    public CashFlowTools CashFlow { get; }
+
+    public BudgetTools Budget { get; }
+
+    public FundingTools Funding { get; }
 }

@@ -24,6 +24,9 @@ public interface IExpenseStore
     /// <summary>Totals per supplier; expenses without one are left out.</summary>
     Task<IReadOnlyList<ExpenseTotal>> GetSupplierTotalsAsync(Guid projectId, ExpenseQuery query, CancellationToken cancellationToken = default);
 
+    /// <summary>Totals per payer; expenses without one are left out.</summary>
+    Task<IReadOnlyList<ExpenseTotal>> GetPayerTotalsAsync(Guid projectId, ExpenseQuery query, CancellationToken cancellationToken = default);
+
     /// <summary>Totals per name and supplier.</summary>
     Task<IReadOnlyList<ExpenseTotal>> GetNameTotalsAsync(Guid projectId, ExpenseQuery query, CancellationToken cancellationToken = default);
 

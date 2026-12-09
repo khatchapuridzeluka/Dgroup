@@ -103,6 +103,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sends the browser to Google's sign-in page; after sign-in it returns to the given page of the app. */
+        get: {
+            parameters: {
+                query?: {
+                    returnUrl?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Redirect to Google's sign-in page */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Google sign-in is not configured (client ID or secret missing) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the signed-in user. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The signed-in user's email, name and picture */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CurrentUserResponse"];
+                        "application/json": components["schemas"]["CurrentUserResponse"];
+                        "text/json": components["schemas"]["CurrentUserResponse"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signs the user out by deleting the session cookie. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Signed out (or was not signed in) */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/budget": {
         parameters: {
             query?: never;
@@ -2914,6 +3050,11 @@ export interface components {
             spent: number;
             /** Format: double */
             remaining: number;
+            /**
+             * Format: double
+             * @description Lari per dollar the totals were converted at: the latest known rate.
+             */
+            usdRate: number;
         };
         /** @enum {string} */
         BudgetStatus: "Planned" | "InProgress" | "Done";
@@ -3003,6 +3144,11 @@ export interface components {
         ChatRole: "User" | "Assistant";
         /** @enum {string} */
         Currency: "GEL" | "USD";
+        CurrentUserResponse: {
+            email: string;
+            name?: string | null;
+            pictureUrl?: string | null;
+        };
         DashboardMonth: {
             /**
              * Format: date
@@ -3356,6 +3502,8 @@ export interface components {
             suppliers: components["schemas"]["SupplierTotal"][];
             /** @description The expense names with the largest totals. */
             names: components["schemas"]["NameTotal"][];
+            /** @description Who paid, largest first; expenses without a payer are left out. */
+            payers: components["schemas"]["PayerTotal"][];
             /** @description Lari and dollars kept apart, and both together, each amount at the official rate of its day. */
             construction: components["schemas"]["MoneyTotal"];
             /** @description What is not a construction expense. */
@@ -3602,6 +3750,11 @@ export interface components {
             rows: components["schemas"]["PastedExpense"][];
             /** @description Numbers of the pasted rows that were left out because they have no name. */
             rowsWithoutName: number[];
+            /** @description Lari and dollars kept apart, and both together, each amount at the official rate of its day. */
+            total: components["schemas"]["MoneyTotal"];
+        };
+        PayerTotal: {
+            paidBy: string;
             /** @description Lari and dollars kept apart, and both together, each amount at the official rate of its day. */
             total: components["schemas"]["MoneyTotal"];
         };

@@ -26,10 +26,11 @@ public class ChatService : IChatService
 
     public ChatService(
         IProjectStore projects, IChatStore chats, ILanguageModel model, ICurrentUser currentUser, TimeProvider timeProvider, ChatContext context,
-        ExpenseTools expenseTools, UnitTools unitTools, SalesTools salesTools, OverviewTools overviewTools, CalculatorTools calculatorTools)
+        ExpenseTools expenseTools, UnitTools unitTools, SalesTools salesTools, OverviewTools overviewTools, CalculatorTools calculatorTools,
+        CashFlowTools cashFlowTools, BudgetTools budgetTools, FundingTools fundingTools)
     {
         _context = context;
-        _tools = [expenseTools, unitTools, salesTools, overviewTools, calculatorTools];
+        _tools = [expenseTools, unitTools, salesTools, overviewTools, calculatorTools, cashFlowTools, budgetTools, fundingTools];
         _projects = projects;
         _chats = chats;
         _model = model;

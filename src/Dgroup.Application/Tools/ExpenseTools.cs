@@ -25,7 +25,8 @@ public class ExpenseTools
     [Description(
         "Adds up the project's expenses, the same way as the Expenses page, and returns the rows already ranked and summed. "
         + "Filters narrow the expenses; groupBy decides the rows: none lists the largest single expenses, month gives every month "
-        + "in order with its rank, category, supplier and name give the largest groups first. Every row has its rank, its amounts "
+        + "in order with its rank, category, supplier, name and payer give the largest groups first. missing=amount finds the "
+        + "expenses written down without an amount. Every row has its rank, its amounts "
         + "in lari and dollars, both together at the rate of each day, and its share. Use it for any question about spending.")]
     public async Task<string> QueryExpensesAsync(
         [Description("First day, yyyy-MM-dd; leave out for no start")] string? from,
@@ -34,7 +35,8 @@ public class ExpenseTools
         [Description("A company, worker or detail, exactly or part of it")] string? supplier,
         [Description("Words looked for in the name, supplier, payer and note")] string? search,
         [Description("construction or other; leave out for both")] string? kind,
-        [Description("none, month, category, supplier or name; none when left out")] string? groupBy,
+        [Description("none, month, category, supplier, name or payer (who paid it); none when left out")] string? groupBy,
+        [Description("amount: only expenses without an amount; leave out for all")] string? missing,
         [Description("How many rows, 1 to 20; 10 when left out. Ignored for month, which gives every month")] int? top,
         CancellationToken cancellationToken)
     {
@@ -83,6 +85,7 @@ public class ExpenseTools
             Supplier = string.IsNullOrWhiteSpace(supplier) ? null : supplier.Trim(),
             Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
             IsConstruction = isConstruction,
+            WithoutAmount = string.Equals(missing?.Trim(), "amount", StringComparison.OrdinalIgnoreCase) ? true : null,
         };
         var grouping = (groupBy ?? "none").Trim().ToLowerInvariant();
         var names = categories.ToDictionary(c => c.Id, c => c.Name);
@@ -114,11 +117,12 @@ public class ExpenseTools
                 "category" => Ranked(summary.Categories.Select(c => (Label: names.GetValueOrDefault(c.CategoryId, "?"), c.Total)), summary.Total),
                 "supplier" => Ranked(summary.Suppliers.Select(s => (Label: s.Supplier, s.Total)), summary.Total),
                 "name" => Ranked(summary.Names.Select(n => (Label: n.Name, n.Total)), summary.Total),
+                "payer" => Ranked(summary.Payers.Select(n => (Label: n.PaidBy, n.Total)), summary.Total),
                 _ => null,
             };
             if (rows is null)
             {
-                return "Not run: groupBy must be none, month, category, supplier or name.";
+                return "Not run: groupBy must be none, month, category, supplier, name or payer.";
             }
 
             if (grouping == "month")
@@ -132,9 +136,14 @@ public class ExpenseTools
                 text.AppendLine(row);
             }
 
-            if (grouping is "supplier" or "name")
+            if (grouping is "supplier" or "name" or "payer")
             {
                 text.AppendLine("Only the largest are listed; a group that is not here is smaller than the last one.");
+            }
+
+            if (grouping == "payer")
+            {
+                text.AppendLine("Expenses without a payer written down are in none of these rows.");
             }
         }
 
@@ -145,7 +154,8 @@ public class ExpenseTools
             ("category", chosen?.Id.ToString()),
             ("supplier", query.Supplier),
             ("search", query.Search),
-            ("kind", isConstruction switch { true => "construction", false => "other", null => null })));
+            ("kind", isConstruction switch { true => "construction", false => "other", null => null }),
+            ("noAmount", query.WithoutAmount == true ? "1" : null)));
         return text.ToString();
     }
 
@@ -175,6 +185,11 @@ public class ExpenseTools
         if (query.IsConstruction is { } construction)
         {
             filters.Add(construction ? "construction only" : "other expenses only");
+        }
+
+        if (query.WithoutAmount == true)
+        {
+            filters.Add("written down without an amount");
         }
 
         return filters.Count == 0 ? "Every expense of the project." : $"Expenses: {string.Join(", ", filters)}.";

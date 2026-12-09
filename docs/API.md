@@ -2,7 +2,7 @@
 
 Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/swagger`. The frontend calls the same paths under `/api`, which Vite forwards. Requests and answers are JSON; the shapes are in `src/Dgroup.Application/Contracts/`, in one folder per controller.
 
-- **Who:** the headers `X-User-Name` (percent-encoded) and `X-Client-Id` say who makes a change and from which window. They are optional and are not a login.
+- **Sign-in:** every endpoint needs the session cookie that Google sign-in sets (`dgroup_session`), and answers 401 without it; only `/health` and the sign-in routes are open. The signed-in name is recorded with every change; the header `X-Client-Id` says from which window, so a window is not told about its own changes.
 - **Errors** are problem details with a `code` from `ErrorCode`, for example `AmountRequired`; the frontend has a text for each.
 - **Deleting** only marks a record; `POST /activity/restore` brings it back.
 - **Live updates:** the SignalR hub `/live` sends `changed` with a `DataChange` after every save: which project and kinds of records, what, how many and by whom.
@@ -142,8 +142,18 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 |---|---|---|
 | `GET` | `/exchange-rates/latest` | Returns the newest official dollar rate of the National Bank; empty until the first one was received. |
 
+## Sign-in
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/auth/login?returnUrl=` | Sends the browser to Google's sign-in page; after sign-in it returns to the given page of the app. Open. |
+| `GET` | `/auth/me` | Returns the signed-in user: email, name and picture. |
+| `POST` | `/auth/logout` | Signs the user out by deleting the session cookie. Open. |
+
+Google returns to `/auth/signin-google`, which ASP.NET handles: it allows only the verified emails in `Auth:AllowedEmails`, and sends anyone else to `/sign-in?error=not-allowed`.
+
 ## Health
 
 | Method | Path | What it does |
 |---|---|---|
-| `GET` | `/health` | Returns "ok" when the API is running. Does not check the database. |
+| `GET` | `/health` | Returns "ok" when the API is running. Does not check the database. Open. |

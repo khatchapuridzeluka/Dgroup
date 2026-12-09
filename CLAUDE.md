@@ -6,8 +6,8 @@ The company's Excel workbook as a web app: expenses, units, sales, payments, par
 
 If a task seems to need one of these broken, stop and ask Luka.
 
-1. **Real people's data never leaves this computer.** The workbook and the database hold buyers' names and phone numbers. Nothing from `data/` is committed, and buyers' names and phone numbers are not copied into tests, docs, commits or prompts. Tests use invented people (`SampleWorkbook`).
-2. **Never publish the app without sign-in.** Every endpoint is open today, which is only acceptable on localhost.
+1. **Real people's data stays on Luka's computer and the project's own server.** The workbook and the database hold buyers' names and phone numbers. Nothing from `data/` is committed, nothing real goes into CI or the images, and buyers' names and phone numbers are not copied into tests, docs, commits or prompts. Tests use invented people (`SampleWorkbook`).
+2. **Every endpoint needs sign-in.** Google sign-in with a cookie session, allowed only for the emails in `Auth:AllowedEmails`; the fallback policy requires it everywhere. Only `GET /health` and the sign-in routes (`AuthController`) are `[AllowAnonymous]`; never add it anywhere else without asking.
 3. **Money is `decimal` with its currency, never `double`, and no total is stored.** What is paid, left, spent or earned is calculated from the records every time.
 4. **Nothing is really deleted.** Deleting marks a record (`TrackedRecord.Delete`), and it can be brought back. No code removes rows, and no migration drops data without asking.
 
@@ -35,6 +35,16 @@ npm --prefix frontend run gen:api                             # regenerate front
 # EF Core migrations (dotnet-ef is a local tool); stop the API first, they build it
 dotnet tool restore
 dotnet ef migrations add <Name> --project src/Dgroup.Infrastructure --startup-project src/Dgroup.WebAPI --output-dir Persistence/Migrations
+
+# User-secrets of the WebAPI project; Luka fills in the values, never print them (no `user-secrets list`)
+dotnet user-secrets set "Google:ClientId" "<client-id>" --project src/Dgroup.WebAPI
+dotnet user-secrets set "Google:ClientSecret" "<client-secret>" --project src/Dgroup.WebAPI
+dotnet user-secrets set "Auth:AllowedEmails:0" "<email>" --project src/Dgroup.WebAPI
+dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project src/Dgroup.WebAPI
+
+# The deployed images, as CI builds them (deploy/; see README, "Deployment")
+docker build -f deploy/api.Dockerfile -t dgroup-api .
+docker build -f deploy/web.Dockerfile -t dgroup-web .
 ```
 
 ## Definition of done
