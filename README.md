@@ -154,7 +154,7 @@ One-time setup, the same as gradewise's (the same deploy key works):
 - On WhatsApp, the questions and answers, with the numbers and names they mention, also pass through Meta's servers. Only the numbers in `WhatsApp:Contacts` get an answer; messages from any other number are ignored and only logged by their last three digits.
 - The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses with their payers, units, buyers' names with their payments, the budget, and the partners and lenders. Phone numbers are never sent. The tools only read.
 - The workbook has buyers' names and phone numbers. Everything in `data/` except its README is git-ignored; keep it that way.
-- **Sign-in:** every page and endpoint needs a Google account from `Auth:AllowedEmails`; only `/health` and the sign-in routes are open. The history and the assistant record the signed-in name. There are no roles yet: everyone allowed can change everything.
+- **Sign-in:** every page and endpoint needs a Google account from `Auth:AllowedEmails`; only `/health`, the sign-in routes, the WhatsApp webhook and the privacy policy page `/privacy` are open. The history and the assistant record the signed-in name. There are no roles yet: everyone allowed can change everything.
 - The deployed database lives only on the VM, in a Docker volume. Secrets live only in user-secrets locally and in `.env` on the VM; CI never sees them.
 - The database password in `appsettings.Development.json` and `docker-compose.yml` is for local development only.
 

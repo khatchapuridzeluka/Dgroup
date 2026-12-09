@@ -164,6 +164,33 @@ export const en: Dictionary = {
     showChart: "Show as a chart",
   },
 
+  privacy: {
+    title: "Privacy policy",
+    updated: "Last updated: 10 December 2026",
+    switchTo: "ქართული",
+    sections: [
+      {
+        heading: "Who we are",
+        body: "D Group is the internal app of a construction company: it keeps its expenses, units, sales, partners and budget. Only people the company allows can use it. Contact: khachapuridzelukacpp@gmail.com.",
+      },
+      {
+        heading: "What we keep",
+        body: "When you sign in with Google: your email, name and picture. The project data entered in the app: expenses, units, buyers and payments. When you write on WhatsApp: the sender's number, the message and the assistant's answer. Only numbers allowed in advance get an answer; messages from other numbers are ignored and not kept.",
+      },
+      {
+        heading: "What we use it for",
+        body: "Only to run the app: to sign you in, to keep the project's records and to answer questions. We do not sell the data, use it for advertising or share it with anyone except the services below.",
+      },
+      {
+        heading: "Who receives it",
+        body: "Google (sign-in, and the server on Google Cloud), Anthropic (the assistant: the question and the project data the answer needs, never phone numbers) and Meta (WhatsApp messages). Each processes the data under its own terms.",
+      },
+      {
+        heading: "How long we keep it, and deleting it",
+        body: "Data is kept while the project is in the app. On request we delete everything tied to your account, number or WhatsApp conversations: write to khachapuridzelukacpp@gmail.com and it is deleted within 30 days.",
+      },
+    ],
+  },
   auth: {
     prompt: "Sign in with your Google account to continue.",
     signIn: "Sign in with Google",

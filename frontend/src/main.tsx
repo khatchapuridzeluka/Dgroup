@@ -18,6 +18,7 @@ import { NewProjectPage } from "./pages/NewProjectPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { PartnersPage } from "./pages/PartnersPage";
 import { SalesPage } from "./pages/SalesPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { SignInPage } from "./pages/SignInPage";
 import { UnitsPage } from "./pages/UnitsPage";
@@ -54,6 +55,7 @@ const signedIn = (page: ReactNode) => <RequireSignIn>{page}</RequireSignIn>;
 
 const router = createBrowserRouter([
   { path: "/sign-in", element: <SignInPage /> },
+  { path: "/privacy", element: <PrivacyPage /> },
   { path: "/", element: signedIn(<HomePage />) },
   { path: "/new", element: signedIn(<NewProjectPage />) },
   {

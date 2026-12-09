@@ -4,7 +4,7 @@ What each page does and the rules behind its figures. Every total here comes fro
 
 ## Everywhere
 
-- **Sign-in.** Every page needs a Google account from the allowed list; anyone else sees why they cannot get in. The session lasts a week of use. The menu at the bottom shows who is signed in and signs out; the history and the assistant record that name.
+- **Sign-in.** Every page except the privacy policy (`/privacy`, in Georgian and English, which Meta needs for the WhatsApp app) needs a Google account from the allowed list; anyone else sees why they cannot get in. The session lasts a week of use. The menu at the bottom shows who is signed in and signs out; the history and the assistant record that name.
 - **Adding.** "შექმნა" in the header or the key `C` opens one window for everything: an expense, a buyer's payment, a sale or reservation, a unit, money of a partner or bank, a planned cost, a calculation. With "კიდევ ერთის დამატება" it stays open for the next one.
 - **Changing in place.** A cell becomes a field with a click, `Enter`, `F2` or simply typing. `Enter` saves and goes down, `Tab` saves and goes on, `Escape` keeps the old value, the arrow keys walk from cell to cell.
 - **Amounts** may be sums: `12*35+100`. Spaces, thousands separators and the comma of the Georgian keyboard are understood. **Dates** may be short: `7` is this month, `7.12` this year; the arrow keys move a day.
