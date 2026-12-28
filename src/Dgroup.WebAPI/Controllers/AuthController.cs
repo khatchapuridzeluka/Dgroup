@@ -34,7 +34,7 @@ public class AuthController : ControllerBase
         }
 
         var target = !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : "/";
-        return Challenge(new AuthenticationProperties { RedirectUri = target }, UserAuthentication.GoogleScheme);
+        return Challenge(new AuthenticationProperties { RedirectUri = target, IsPersistent = true }, UserAuthentication.GoogleScheme);
     }
 
     /// <summary>

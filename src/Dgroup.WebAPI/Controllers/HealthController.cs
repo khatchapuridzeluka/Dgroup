@@ -7,9 +7,6 @@ namespace Dgroup.WebAPI.Controllers;
 [Route("health")]
 public class HealthController : ControllerBase
 {
-    /// <summary>
-    /// Returns "ok" when the API is running. Does not check the database.
-    /// </summary>
     /// <response code="200">API is running</response>
     [HttpGet]
     [AllowAnonymous]
