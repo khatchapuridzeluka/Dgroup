@@ -1,6 +1,6 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useDeferredValue, useState } from "react";
 import type { Currency, Expense, ExpenseNameSuggestion, ExpenseRequest, PaymentMethod } from "../api/client";
-import { useCategories, useExpenseSuggestions } from "../api/hooks";
+import { useCategories, useCategoryGuess, useExpenseSuggestions } from "../api/hooks";
 import * as format from "../format";
 import { useText } from "../text";
 import { formError } from "./formError";
@@ -38,11 +38,13 @@ export function ExpenseForm({
   const [amount, setAmount] = useState<number | null>(expense?.amount ?? null);
   const [currency, setCurrency] = useState<Currency>(expense?.currency ?? "GEL");
   const [date, setDate] = useState<string | null>(expense?.date ?? format.today());
-  const [categoryId, setCategoryId] = useState(expense?.categoryId ?? "");
+  const [chosenCategoryId, setCategoryId] = useState(expense?.categoryId ?? "");
   const [isConstruction, setIsConstruction] = useState(expense?.isConstruction ?? true);
   const [method, setMethod] = useState<PaymentMethod | "">(expense?.method ?? "");
   const [paidBy, setPaidBy] = useState(expense?.paidBy ?? "");
   const [note, setNote] = useState(expense?.note ?? "");
+  const guess = useCategoryGuess(projectId, useDeferredValue(name), useDeferredValue(supplier), chosenCategoryId === "").data;
+  const categoryId = chosenCategoryId || guess?.categoryId || "";
   const errors = formError(t, error);
 
   const submit = (event: FormEvent) => {
@@ -100,7 +102,6 @@ export function ExpenseForm({
       <Field label={t.expenses.category} error={errors.at("CategoryMissing")}>
         {(field) => (
           <Select {...field} value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-            {expense?.id === undefined && <option value="">{t.expenses.auto}</option>}
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}

@@ -24,7 +24,7 @@ The key figures first: what is sold, received and still to receive, what is spen
 
 ## Expenses
 
-- **The first row** is always ready: name, `Enter`, next. The date stays, because people enter a whole day at once. The name field offers what was used before. The category is the one the name had last; a new name gets a guess from its words, and it can always be chosen. The amount goes into the ₾ or the $ column, as in the workbook.
+- **The first row** is always ready: name, `Enter`, next. The date stays, because people enter a whole day at once. The name field offers what was used before. The category field fills itself while the name is typed, here and in the "შექმნა" window: with the category the name had last, or for a new name with a guess from its words, or with სხვა. It shows the real category, so what is saved is what is seen; once one is picked by hand it stays. The amount goes into the ₾ or the $ column, as in the workbook.
 - **Paste from Excel:** rows copied from the journal, whole or only names and amounts. They are shown as they were understood before anything is saved. Rows that look like a buyer's money are not selected, because they belong to the sales, and rows without a name are named.
 - **Several at once:** the category, the kind, the date, or delete.
 - **Construction and other** are the two kinds of the workbook's columns.

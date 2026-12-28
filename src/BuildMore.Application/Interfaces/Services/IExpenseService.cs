@@ -10,6 +10,8 @@ public interface IExpenseService
 
     Task<ExpenseSuggestionsResponse> GetSuggestionsAsync(Guid projectId, CancellationToken cancellationToken = default);
 
+    Task<CategoryGuessResponse> GuessCategoryAsync(Guid projectId, string? name, string? supplier, CancellationToken cancellationToken = default);
+
     Task<ExpenseResponse> AddAsync(Guid projectId, ExpenseRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Reads rows copied from the workbook as expenses, without saving them.</summary>

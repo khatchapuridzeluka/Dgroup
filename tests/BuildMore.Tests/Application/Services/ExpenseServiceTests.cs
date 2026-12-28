@@ -53,6 +53,21 @@ public class ExpenseServiceTests
     }
 
     [Fact]
+    public async Task GuessCategory_TakesTheNamesLastCategory_ThenItsWords_ThenOther()
+    {
+        _data.AddExpense("ბეტონი", 250, category: _data.Wages);
+        var token = TestContext.Current.CancellationToken;
+
+        var used = await _service.GuessCategoryAsync(ProjectId, " ბეტონი ", null, token);
+        var words = await _service.GuessCategoryAsync(ProjectId, "ფანერა 15 ფურცელი", null, token);
+        var nothing = await _service.GuessCategoryAsync(ProjectId, null, null, token);
+
+        Assert.Equal(_data.Wages.Id, used.CategoryId);
+        Assert.Equal(_data.Formwork.Id, words.CategoryId);
+        Assert.Equal(_data.Other.Id, nothing.CategoryId);
+    }
+
+    [Fact]
     public async Task Add_WithoutACategory_GuessesItFromTheName()
     {
         var added = await _service.AddAsync(ProjectId, Request("ფანერა", 1_500), TestContext.Current.CancellationToken);

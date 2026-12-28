@@ -1100,6 +1100,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectId}/expenses/category-guess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the category a new expense with this name would get: the one the name had last, or the one its words point to. */
+        get: {
+            parameters: {
+                query?: {
+                    name?: string;
+                    supplier?: string;
+                };
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Category chosen */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryGuessResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/expenses/paste": {
         parameters: {
             query?: never;
@@ -2350,6 +2391,13 @@ export interface components {
              * @description The conversation to go on with; null starts a new one.
              */
             conversationId?: string | null;
+        };
+        CategoryGuessResponse: {
+            /**
+             * Format: uuid
+             * @description The category this name had last, or the one its words point to; "სხვა" when nothing matches.
+             */
+            categoryId: string;
         };
         /** @enum {string} */
         CategoryKind: "Cost" | "Financing";

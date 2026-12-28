@@ -137,6 +137,14 @@ public class ExpenseService : IExpenseService
         return ToResponse(expense);
     }
 
+    public async Task<CategoryGuessResponse> GuessCategoryAsync(
+        Guid projectId, string? name, string? supplier, CancellationToken cancellationToken = default)
+    {
+        var categories = await _categories.GetAllAsync(projectId, cancellationToken);
+        var finder = new CategoryFinder(categories, await _expenses.GetNamesAsync(projectId, cancellationToken));
+        return new CategoryGuessResponse { CategoryId = finder.For(name ?? "", supplier) };
+    }
+
     public async Task<PastedExpensesResponse> ReadPasteAsync(
         Guid projectId, PasteExpensesRequest request, CancellationToken cancellationToken = default)
     {

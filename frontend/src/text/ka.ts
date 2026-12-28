@@ -373,7 +373,6 @@ export const ka = {
     together: (amount: string) => `ერთად ${amount}`,
     supplier: "კომპანია / დეტალი",
     category: "კატეგორია",
-    auto: "ავტომატურად",
     kind: "სახე",
     construction: "სამშენებლო",
     other: "სხვა",
@@ -452,7 +451,17 @@ export const ka = {
     list: "სია",
     view: "ხედი",
     floor: "სართული",
-    floorN: (floor: number) => (floor === 1 ? "1-ლი" : floor > 20 ? `${floor}-ე` : `მე-${floor}`),
+    floorN: (floor: number) => {
+      if (floor < 0) {
+        return floor === -1 ? "მიწისქვეშა" : `მიწისქვეშა ${-floor}`;
+      }
+
+      if (floor === 0) {
+        return "ნულოვანი";
+      }
+
+      return floor === 1 ? "1-ლი" : floor > 20 ? `${floor}-ე` : `მე-${floor}`;
+    },
     number: "ნომერი",
     area: "ფართი, მ²",
     areaShort: "ფართი",

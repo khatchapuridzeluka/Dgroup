@@ -1,6 +1,6 @@
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useDeferredValue, useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { useAddExpense, useCategories, useExpenseSuggestions } from "../api/hooks";
+import { useAddExpense, useCategories, useCategoryGuess, useExpenseSuggestions } from "../api/hooks";
 import * as format from "../format";
 import { errorText, useText } from "../text";
 import { NameOption } from "./ExpenseForm";
@@ -10,7 +10,7 @@ import { Select } from "./ui";
 
 /**
  * The first row of the sheet is always empty and ready: type, press Enter, type the next. The date stays, because people
- * enter a whole day at once; the category follows from the name unless one is chosen.
+ * enter a whole day at once; the category field shows the one the name points to until another is chosen.
  */
 export function ExpenseQuickAdd() {
   const t = useText();
@@ -21,7 +21,7 @@ export function ExpenseQuickAdd() {
   const [date, setDate] = useState<string | null>(format.today());
   const [name, setName] = useState("");
   const [supplier, setSupplier] = useState("");
-  const [categoryId, setCategoryId] = useState("");
+  const [chosenCategoryId, setCategoryId] = useState("");
   const [gel, setGel] = useState<number | null>(null);
   const [usd, setUsd] = useState<number | null>(null);
   const [isConstruction, setIsConstruction] = useState(true);
@@ -29,6 +29,8 @@ export function ExpenseQuickAdd() {
   const [problem, setProblem] = useState<string | null>(null);
   const nameField = useRef<HTMLInputElement>(null);
   const gelField = useRef<HTMLInputElement>(null);
+  const guess = useCategoryGuess(projectId, useDeferredValue(name), useDeferredValue(supplier), chosenCategoryId === "").data;
+  const categoryId = chosenCategoryId || guess?.categoryId || "";
 
   const save = async () => {
     if (add.isPending) {
@@ -118,7 +120,6 @@ export function ExpenseQuickAdd() {
         </td>
         <td>
           <Select aria-label={t.expenses.category} value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-            <option value="">{t.expenses.auto}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
