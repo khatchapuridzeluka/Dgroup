@@ -197,7 +197,7 @@ function Calendar({ value, onChange }: { value: string | null; onChange: (value:
               type="button"
               onClick={() => onChange(day)}
               className={`num h-8 rounded ${
-                isSelected ? "bg-brand text-white" : day.slice(0, 7) === month ? "hover:bg-neutral" : "text-field hover:bg-neutral"
+                isSelected ? "bg-brand text-on-brand" : day.slice(0, 7) === month ? "hover:bg-neutral" : "text-field hover:bg-neutral"
               } ${isToday && !isSelected ? "font-bold text-brand" : ""}`}
             >
               {Number(day.slice(8))}

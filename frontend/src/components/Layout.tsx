@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Check, ChevronsUpDown, LogOut, Menu, MessageSquare, Plus, Search, X } from "lucide-react";
 import { type DataChange } from "../api/client";
+import { chooseTheme, type Theme, themes, useTheme } from "../appearance";
 import { useCurrentUser, useProjects, useSignOut } from "../api/hooks";
 import { useLiveState, useLiveUpdates } from "../api/live";
 import { mainSections, type Section, toolSections } from "../navigation";
@@ -12,7 +13,7 @@ import { CreateProvider, useCreate } from "./CreateDialog";
 import { recordTitle, useProject, useProjectId } from "./project";
 import { SearchDialog } from "./SearchDialog";
 import { showToast } from "./toasts";
-import { Button, IconButton, MenuItem, Popover } from "./ui";
+import { Button, IconButton, MenuItem, Popover, Segmented } from "./ui";
 
 /** Where the assistant fits beside the page; on narrower screens it would cover it, so it starts closed there. */
 const WideScreen = "(min-width: 1280px)";
@@ -71,10 +72,10 @@ function Shell() {
   const closeSearch = useCallback(() => setIsSearching(false), []);
   return (
     <div className="min-h-dvh">
-      <a href="#content" className="sr-only z-80 rounded bg-white px-3 py-2 shadow-overlay focus:not-sr-only focus:fixed focus:left-2 focus:top-2">
+      <a href="#content" className="sr-only z-80 rounded bg-surface px-3 py-2 shadow-overlay focus:not-sr-only focus:fixed focus:left-2 focus:top-2">
         {t.shell.skip}
       </a>
-      <header className="no-print sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-line bg-white px-3 lg:hidden">
+      <header className="no-print sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-line bg-surface px-3 lg:hidden">
         <IconButton label={t.shell.menu} icon={<Menu className="!h-5 !w-5" />} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(true)} />
         <Wordmark />
         <span className="flex-1" />
@@ -85,7 +86,7 @@ function Shell() {
       <div className="lg:flex">
         {isMenuOpen && <div className="fixed inset-0 z-40 bg-[rgb(9_30_66/0.3)] lg:hidden" onClick={() => setIsMenuOpen(false)} />}
         <aside
-          className={`no-print fixed inset-y-0 left-0 w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-white px-3 py-3 lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-dvh ${
+          className={`no-print fixed inset-y-0 left-0 w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-surface px-3 py-3 lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-dvh ${
             isMenuOpen ? "z-40 flex animate-appear shadow-overlay lg:shadow-none" : "hidden"
           }`}
         >
@@ -103,7 +104,7 @@ function Shell() {
           >
             <Search className="h-4 w-4 shrink-0" aria-hidden />
             <span className="flex-1 truncate text-left">{t.shell.search}</span>
-            <kbd className="rounded border border-line bg-white px-1 font-sans text-[11px] leading-4">Ctrl K</kbd>
+            <kbd className="rounded border border-line bg-surface px-1 font-sans text-[11px] leading-4">Ctrl K</kbd>
           </button>
           <Button variant="primary" icon={<Plus />} className="mt-2 w-full shrink-0 max-lg:!hidden" onClick={() => create({ kind: "expense" })} title="C">
             {t.shell.create}
@@ -137,7 +138,7 @@ function Shell() {
         <button
           type="button"
           onClick={openChat}
-          className="no-print fixed bottom-4 right-4 z-20 flex h-10 items-center gap-2 rounded-full bg-brand px-4 font-medium text-white shadow-overlay transition-colors duration-100 hover:bg-brand-strong"
+          className="no-print fixed bottom-4 right-4 z-20 flex h-10 items-center gap-2 rounded-full bg-brand px-4 font-medium text-on-brand shadow-overlay transition-colors duration-100 hover:bg-brand-strong"
         >
           <MessageSquare className="h-4 w-4" aria-hidden />
           {t.chat.title}
@@ -162,8 +163,8 @@ function Wordmark() {
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden>
-      <rect width="32" height="32" rx="7" fill="#0C66E4" />
-      <path fill="#fff" d="M8 7h9v4H8zm0 6h13v4H8zm0 6h13v4H8zM5 25h22v2H5z" />
+      <rect width="32" height="32" rx="7" style={{ fill: "var(--color-brand)" }} />
+      <path style={{ fill: "var(--color-on-brand)" }} d="M8 7h9v4H8zm0 6h13v4H8zm0 6h13v4H8zM5 25h22v2H5z" />
     </svg>
   );
 }
@@ -286,6 +287,41 @@ function LanguageButton() {
   );
 }
 
+const themeSwatch: Record<Theme, [string, string]> = {
+  light: ["#ffffff", "#0c66e4"],
+  night: ["#16181c", "#e6e9ee"],
+  silvermoon: ["#1a1322", "#d9a93d"],
+};
+
+function ThemeChoice() {
+  const t = useText();
+  const theme = useTheme();
+  return (
+    <div className="mt-4">
+      <p className="mb-1.5 text-xs text-faint">{t.shell.theme}</p>
+      <Segmented
+        label={t.shell.theme}
+        value={theme}
+        onChange={chooseTheme}
+        className="w-full"
+        options={themes.map((name) => ({
+          value: name,
+          label: (
+            <>
+              <span
+                className="h-3 w-3 shrink-0 rounded-full border border-field"
+                style={{ background: `linear-gradient(135deg, ${themeSwatch[name][0]} 50%, ${themeSwatch[name][1]} 50%)` }}
+                aria-hidden
+              />
+              {t.shell.themes[name]}
+            </>
+          ),
+        }))}
+      />
+    </div>
+  );
+}
+
 function UserMenu() {
   const t = useText();
   const user = useCurrentUser().data;
@@ -293,7 +329,7 @@ function UserMenu() {
   const label = user?.name ?? user?.email ?? "";
   return (
     <Popover
-      className="w-72 p-4"
+      className="w-80 p-4"
       trigger={(props) => (
         <button
           type="button"
@@ -311,6 +347,7 @@ function UserMenu() {
           <p className="text-xs text-faint">{t.auth.signedInAs}</p>
           {user?.name && <p className="mt-1 font-medium text-ink">{user.name}</p>}
           <p className="break-all text-sm text-subtle">{user?.email}</p>
+          <ThemeChoice />
           <div className="mt-3 flex justify-end gap-2">
             <Button variant="subtle" onClick={close}>
               {t.common.close}

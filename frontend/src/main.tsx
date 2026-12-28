@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import "./index.css";
+import "./appearance";
 import { ApiError } from "./api/client";
 import { Layout } from "./components/Layout";
 import { RequireSignIn } from "./components/RequireSignIn";

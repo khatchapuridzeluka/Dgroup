@@ -165,7 +165,7 @@ export function ExpenseQuickAdd() {
               aria-pressed={!isConstruction}
               title={isConstruction ? t.expenses.constructionFull : t.expenses.otherFull}
               onClick={() => setIsConstruction(!isConstruction)}
-              className={`h-8 rounded px-1.5 text-xs font-medium ${isConstruction ? "text-faint hover:bg-brand-soft" : "bg-white text-brand-strong shadow-raised"}`}
+              className={`h-8 rounded px-1.5 text-xs font-medium ${isConstruction ? "text-faint hover:bg-brand-soft" : "bg-surface text-brand-strong shadow-raised"}`}
             >
               {t.expenses.other}
             </button>
@@ -174,7 +174,7 @@ export function ExpenseQuickAdd() {
               title={t.expenses.addHint}
               aria-label={t.common.add}
               onClick={() => void save()}
-              className="flex h-8 w-8 items-center justify-center rounded-md bg-brand text-white transition-colors duration-100 hover:bg-brand-strong"
+              className="flex h-8 w-8 items-center justify-center rounded-md bg-brand text-on-brand transition-colors duration-100 hover:bg-brand-strong"
             >
               <Plus className="h-4 w-4" />
             </button>

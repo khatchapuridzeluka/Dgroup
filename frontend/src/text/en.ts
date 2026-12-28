@@ -199,6 +199,8 @@ export const en: Dictionary = {
     offline: "No connection",
     offlineHint: "The server does not answer. The connection comes back as soon as it runs.",
     language: "ქართული",
+    theme: "Theme",
+    themes: { light: "Light", night: "Night", silvermoon: "Silvermoon" },
     switchProject: "Switch project",
     newProject: "New project",
     changedByOther: (by, what) => `${by}: ${what}`,

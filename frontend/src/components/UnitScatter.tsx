@@ -51,7 +51,7 @@ export function UnitScatter({ units, height, onOpen }: { units: Unit[]; height: 
               content={({ active, payload }) => {
                 const unit = active ? (payload[0]?.payload as UnitPoint | undefined)?.unit : undefined;
                 return unit === undefined ? null : (
-                  <div className="rounded-md bg-white px-3 py-2 shadow-overlay">
+                  <div className="rounded-md bg-surface px-3 py-2 shadow-overlay">
                     <b className="font-semibold">{unitLabel(t, unit)}</b>
                     <span className="ml-2 text-subtle">{t.unitStatus[unit.status]}</span>
                     <div className="num">{t.units.perM2Value(format.roundMoney(unit.pricePerM2!, "USD"))}</div>
@@ -68,7 +68,7 @@ export function UnitScatter({ units, height, onOpen }: { units: Unit[]; height: 
                 data={units.filter((unit) => unit.status === status).map((unit): UnitPoint => ({ area: unit.area!, pricePerM2: unit.pricePerM2!, unit }))}
                 fillOpacity={0.75}
                 fill={statusColor[status]}
-                stroke="#fff"
+                stroke="var(--color-surface)"
                 shape={shapes[status]}
                 className="cursor-pointer"
                 isAnimationActive={false}

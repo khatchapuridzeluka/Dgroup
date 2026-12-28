@@ -160,7 +160,7 @@ function MonthTooltip({
     ...(withReceived ? [{ label: t.overview.receivedSeries, value: point.received ?? 0, color: chart.received }] : []),
   ];
   return (
-    <div className="rounded-md bg-white px-3 py-2 shadow-overlay">
+    <div className="rounded-md bg-surface px-3 py-2 shadow-overlay">
       <div className="mb-1 text-xs text-faint">
         {t.months[Number(point.month.slice(5, 7)) - 1]} {point.month.slice(0, 4)}
       </div>

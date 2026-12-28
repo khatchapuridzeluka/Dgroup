@@ -19,7 +19,7 @@ One line per page; [docs/FEATURES.md](docs/FEATURES.md) has the detail.
 | **Settings** (პარამეტრები) | The project's details, the reserve dollar rate, the expense categories |
 | **Assistant** (ასისტენტი) | A chat beside every page that answers questions about the project from its data, through read-only tools; it never works a number out itself, and links the pages its answer is based on. The same assistant answers on WhatsApp, to the numbers allowed |
 
-`Ctrl+K` searches everything, `C` adds something from any page, and the interface is Georgian with English as an option.
+`Ctrl+K` searches everything, `C` adds something from any page, the interface is Georgian with English as an option, and the user menu switches between three colour themes: light, night and Silvermoon.
 
 ## Start it
 

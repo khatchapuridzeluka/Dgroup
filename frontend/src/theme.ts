@@ -1,22 +1,27 @@
 import type { UnitStatus } from "./api/client";
 
 export const chart = {
-  spent: "#0c66e4",
-  received: "#22a06b",
-  grid: "#ebecf0",
-  axis: "#626f86",
-  hover: "#f1f2f4",
+  spent: "var(--chart-spent)",
+  received: "var(--chart-received)",
+  grid: "var(--chart-grid)",
+  axis: "var(--chart-axis)",
+  hover: "var(--chart-hover)",
 };
 
 export const statusStyle: Record<UnitStatus, { cell: string; dot: string }> = {
-  Free: { cell: "border-good bg-white text-good-ink hover:bg-good-tint", dot: "border border-good bg-white" },
+  Free: { cell: "border-good bg-surface text-good-ink hover:bg-good-tint", dot: "border border-good bg-surface" },
   Sold: { cell: "border-brand-soft bg-brand-tint text-brand-strong hover:bg-brand-soft", dot: "bg-brand-soft" },
   Reserved: { cell: "border-warn-soft bg-warn-tint text-warn-ink hover:bg-warn-soft", dot: "bg-warn-soft" },
   Barter: { cell: "border-barter-soft bg-barter-tint text-barter-ink hover:bg-barter-soft", dot: "bg-barter-soft" },
 };
 
 /** The same states as solid marks in charts, always with their name next to them. */
-export const statusColor: Record<UnitStatus, string> = { Sold: "#0c66e4", Reserved: "#cf9f02", Barter: "#8270db", Free: "#22a06b" };
+export const statusColor: Record<UnitStatus, string> = {
+  Sold: "var(--mark-sold)",
+  Reserved: "var(--mark-reserved)",
+  Barter: "var(--mark-barter)",
+  Free: "var(--mark-free)",
+};
 
 /** The colours a category can have; the server keeps only the name. */
 export const categoryColors = {

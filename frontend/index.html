@@ -6,6 +6,14 @@
     <title>BuildMore</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      try {
+        var theme = localStorage.getItem("buildmore.theme");
+        if (theme === "night" || theme === "silvermoon") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

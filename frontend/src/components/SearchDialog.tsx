@@ -133,7 +133,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-50 flex animate-appear items-start justify-center bg-[rgb(9_30_66/0.49)] p-2 sm:pt-[10vh]"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
-      <div role="dialog" aria-modal="true" aria-label={t.shell.search} data-dialog className="flex max-h-[80dvh] w-full max-w-2xl animate-dialog flex-col rounded-lg bg-white shadow-overlay">
+      <div role="dialog" aria-modal="true" aria-label={t.shell.search} data-dialog className="flex max-h-[80dvh] w-full max-w-2xl animate-dialog flex-col rounded-lg bg-surface shadow-overlay">
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="h-5 w-5 shrink-0 text-subtle" aria-hidden />
           <input

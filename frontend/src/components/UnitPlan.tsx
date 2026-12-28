@@ -53,7 +53,7 @@ export function UnitPlan({ unit }: { unit: Unit }) {
       {unit.planAt ? (
         <button
           type="button"
-          className="block w-full cursor-zoom-in overflow-hidden rounded border border-line bg-white hover:border-brand"
+          className="block w-full cursor-zoom-in overflow-hidden rounded border border-line bg-surface hover:border-brand"
           title={t.units.planOpen}
           onClick={() => setIsOpen(true)}
         >

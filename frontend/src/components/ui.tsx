@@ -22,10 +22,10 @@ import { useText } from "../text";
 type ButtonVariant = "primary" | "default" | "subtle" | "danger";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-strong active:bg-brand-deep",
-  default: "border border-line bg-white text-ink hover:bg-neutral active:bg-neutral-strong",
+  primary: "bg-brand text-on-brand hover:bg-brand-strong active:opacity-90",
+  default: "border border-line bg-surface text-ink hover:bg-neutral active:bg-neutral-strong",
   subtle: "bg-transparent text-subtle hover:bg-neutral active:bg-neutral-strong",
-  danger: "bg-bad text-white hover:bg-bad-ink",
+  danger: "bg-bad text-on-bad hover:bg-bad-ink",
 };
 
 export const buttonClass = (variant: ButtonVariant = "default", small = false, className = "") =>
@@ -174,7 +174,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex h-8 shrink-0 rounded-md border border-line bg-white p-0.5 ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-flex h-8 shrink-0 rounded-md border border-line bg-surface p-0.5 ${className}`}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -262,7 +262,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className={`min-w-0 rounded-lg border border-line bg-white ${className}`}>
+    <section className={`min-w-0 rounded-lg border border-line bg-surface ${className}`}>
       {title && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-3">
           <div className="min-w-0 flex-1 basis-40">
@@ -436,7 +436,7 @@ export function Modal({
         aria-labelledby={titleId}
         data-dialog
         tabIndex={-1}
-        className={`flex max-h-[94dvh] w-full animate-dialog flex-col rounded-t-xl bg-white shadow-overlay outline-none sm:max-h-[84vh] sm:rounded-lg ${wide ? "sm:max-w-4xl" : "sm:max-w-xl"}`}
+        className={`flex max-h-[94dvh] w-full animate-dialog flex-col rounded-t-xl bg-surface shadow-overlay outline-none sm:max-h-[84vh] sm:rounded-lg ${wide ? "sm:max-w-4xl" : "sm:max-w-xl"}`}
       >
         <div className="flex items-center justify-between gap-4 py-3 pl-6 pr-4">
           <h2 id={titleId} className="text-xl font-semibold leading-6">
@@ -469,7 +469,7 @@ export function Drawer({ title, onClose, footer, children }: { title: ReactNode;
         aria-labelledby={titleId}
         data-dialog
         tabIndex={-1}
-        className="flex h-full w-full max-w-[520px] animate-panel flex-col bg-white shadow-overlay outline-none"
+        className="flex h-full w-full max-w-[520px] animate-panel flex-col bg-surface shadow-overlay outline-none"
       >
         <div className="flex items-center justify-between gap-4 border-b border-line py-3 pl-6 pr-4">
           <h2 id={titleId} className="min-w-0 text-lg font-semibold leading-6">
@@ -565,7 +565,7 @@ export function Anchored({
   }, [anchor, align, matchWidth]);
 
   return createPortal(
-    <div {...props} ref={box} style={style} className={`fixed z-60 max-w-[calc(100vw-16px)] overflow-auto rounded-md bg-white shadow-overlay ${className}`}>
+    <div {...props} ref={box} style={style} className={`fixed z-60 max-w-[calc(100vw-16px)] overflow-auto rounded-md bg-surface shadow-overlay ${className}`}>
       {children}
     </div>,
     document.body,

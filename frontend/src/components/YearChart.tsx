@@ -67,7 +67,7 @@ export function YearChart({
               content={({ active, payload }) => {
                 const row = active ? (payload[0]?.payload as YearRow | undefined) : undefined;
                 return row === undefined ? null : (
-                  <div className="rounded-md bg-white px-3 py-2 shadow-overlay">
+                  <div className="rounded-md bg-surface px-3 py-2 shadow-overlay">
                     <div className="mb-1 text-xs text-faint">{t.months[row.month - 1]}</div>
                     {series.map((one) => (
                       <div key={one.name} className="flex items-center gap-2">

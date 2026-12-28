@@ -5,7 +5,7 @@ export function PrivacyPage() {
   const { t, switchLanguage } = useLanguage();
   return (
     <main className="min-h-dvh bg-sunken px-4 py-10">
-      <article className="mx-auto max-w-[680px] rounded-lg border border-line bg-white px-6 py-8 shadow-sm">
+      <article className="mx-auto max-w-[680px] rounded-lg border border-line bg-surface px-6 py-8 shadow-sm">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 text-lg font-semibold text-ink">
             <Logo />

@@ -232,7 +232,7 @@ function AddPaymentRow({ dealId }: { dealId: string }) {
             aria-label={t.deals.addPayment}
             title={t.deals.addPayment}
             onClick={() => void save()}
-            className="flex h-8 w-7 items-center justify-center rounded-md bg-brand text-white hover:bg-brand-strong"
+            className="flex h-8 w-7 items-center justify-center rounded-md bg-brand text-on-brand hover:bg-brand-strong"
           >
             <Plus className="h-4 w-4" />
           </button>

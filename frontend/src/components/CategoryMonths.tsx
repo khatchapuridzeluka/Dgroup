@@ -30,7 +30,7 @@ export function CategoryMonths({
       <table className="w-full border-separate border-spacing-0.5 text-xs">
         <thead>
           <tr>
-            <th className="sticky left-0 z-10 bg-white pl-4" />
+            <th className="sticky left-0 z-10 bg-surface pl-4" />
             {months.map((month, index) => (
               <th key={month} scope="col" className="min-w-11 px-0.5 pb-1 align-bottom font-normal text-faint">
                 {(index === 0 || month.slice(5, 7) === "01") && <b className="block font-semibold">{month.slice(0, 4)}</b>}
@@ -45,7 +45,7 @@ export function CategoryMonths({
         <tbody>
           {categories.map((category) => (
             <tr key={category.id}>
-              <th scope="row" className="sticky left-0 z-10 max-w-28 truncate bg-white pl-4 pr-2 text-left text-[13px] font-normal sm:max-w-56" title={category.name}>
+              <th scope="row" className="sticky left-0 z-10 max-w-28 truncate bg-surface pl-4 pr-2 text-left text-[13px] font-normal sm:max-w-56" title={category.name}>
                 {category.name}
               </th>
               {months.map((month) => {
@@ -62,8 +62,8 @@ export function CategoryMonths({
                         title={name}
                         aria-label={name}
                         onClick={() => onSelect(category.id, month)}
-                        className={`num block h-7 w-full rounded-[3px] px-0.5 text-[11px] outline-offset-1 hover:outline-2 hover:outline-focus ${strength > 60 ? "text-white" : "text-ink"}`}
-                        style={{ background: `color-mix(in srgb, ${chart.spent} ${strength}%, white)` }}
+                        className={`num block h-7 w-full rounded-[3px] px-0.5 text-[11px] outline-offset-1 hover:outline-2 hover:outline-focus ${strength > 60 ? "text-on-brand" : "text-ink"}`}
+                        style={{ background: `color-mix(in srgb, ${chart.spent} ${strength}%, var(--color-surface))` }}
                       >
                         {format.shortNumber(value)}
                       </button>

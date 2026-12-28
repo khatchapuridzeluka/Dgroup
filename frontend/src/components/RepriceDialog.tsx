@@ -93,7 +93,7 @@ export function RepriceDialog({ onClose }: { onClose: () => void }) {
             { label: t.units.after, value: result.valueAfter },
             { label: t.units.difference, value: result.valueAfter - result.valueBefore },
           ].map((row) => (
-            <div key={row.label} className="bg-white px-3 py-2.5">
+            <div key={row.label} className="bg-surface px-3 py-2.5">
               <dt className="text-xs text-faint">{row.label}</dt>
               <dd className="mt-0.5 font-semibold">{format.roundMoney(row.value, "USD")}</dd>
             </div>

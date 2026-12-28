@@ -58,7 +58,7 @@ export function ChatPanel({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     <aside
       aria-label={t.chat.title}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className={`no-print fixed inset-y-0 right-0 z-30 w-full flex-col border-l border-line bg-white sm:w-[400px] max-xl:shadow-overlay ${isOpen ? "flex" : "hidden"}`}
+      className={`no-print fixed inset-y-0 right-0 z-30 w-full flex-col border-l border-line bg-surface sm:w-[400px] max-xl:shadow-overlay ${isOpen ? "flex" : "hidden"}`}
     >
       <div className="flex items-center gap-1 border-b border-line py-2.5 pl-4 pr-2">
         <div className="min-w-0 flex-1">
@@ -122,7 +122,7 @@ export function ChatPanel({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
             aria-label={t.chat.send}
             title={t.chat.send}
             disabled={text.trim() === "" || isWaiting}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand text-white transition-colors duration-100 hover:bg-brand-strong disabled:bg-neutral disabled:text-field"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand text-on-brand transition-colors duration-100 hover:bg-brand-strong disabled:bg-neutral disabled:text-field"
           >
             <ArrowUp className="h-4 w-4" aria-hidden />
           </button>

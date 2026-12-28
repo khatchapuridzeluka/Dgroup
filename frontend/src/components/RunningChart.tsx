@@ -30,7 +30,7 @@ export function RunningChart({ points, currency, height }: { points: RunningPoin
             content={({ active, payload }) => {
               const point = active ? (payload[0]?.payload as RunningPoint | undefined) : undefined;
               return point === undefined ? null : (
-                <div className="rounded-md bg-white px-3 py-2 shadow-overlay">
+                <div className="rounded-md bg-surface px-3 py-2 shadow-overlay">
                   <div className="text-xs text-faint">{monthName(t, point.month)}</div>
                   <b className="num font-semibold">{format.roundMoney(point.value, currency)}</b>
                 </div>
@@ -45,7 +45,7 @@ export function RunningChart({ points, currency, height }: { points: RunningPoin
             fill={chart.spent}
             fillOpacity={0.08}
             dot={points.length === 1}
-            activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }}
+            activeDot={{ r: 4, stroke: "var(--color-surface)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </AreaChart>

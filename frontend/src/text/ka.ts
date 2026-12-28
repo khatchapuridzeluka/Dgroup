@@ -282,6 +282,8 @@ export const ka = {
     offline: "კავშირი არ არის",
     offlineHint: "სერვერი არ პასუხობს. აღდგება, როგორც კი ჩაირთვება.",
     language: "English",
+    theme: "თემა",
+    themes: { light: "ნათელი", night: "ღამე", silvermoon: "Silvermoon" },
     switchProject: "პროექტის შეცვლა",
     newProject: "ახალი პროექტი",
     changedByOther: (by: string, what: string) => `${by}: ${what}`,
