@@ -1,4 +1,4 @@
-# D Group Platform: Product Specification
+# SILVERMOON Platform: Product Specification
 
 **Version:** 1.0, 7 December 2026
 **Project:** Meskhi St 19 (საცხოვრებელი სახლი, მესხის ქ. 19)
@@ -9,7 +9,7 @@
 
 ## 1. Purpose
 
-D Group currently runs each building project from a single Excel workbook. That one file holds the apartments, sales, buyer payments, expenses, partner money, bank loans and planned costs. The workbook has known problems:
+SILVERMOON currently runs each building project from a single Excel workbook. That one file holds the apartments, sales, buyer payments, expenses, partner money, bank loans and planned costs. The workbook has known problems:
 
 - Totals are broken (`#REF!`).
 - Two sales sheets disagree on prices (N5 at 650 vs 800 $/m²).

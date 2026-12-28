@@ -4,7 +4,7 @@ const memory = new Map<string, string>();
 export function remember(key: string, value: string) {
   memory.set(key, value);
   try {
-    localStorage.setItem(`dgroup.${key}`, value);
+    localStorage.setItem(`silvermoon.${key}`, value);
   } catch {
     return;
   }
@@ -12,7 +12,7 @@ export function remember(key: string, value: string) {
 
 export function recall(key: string): string | null {
   try {
-    return localStorage.getItem(`dgroup.${key}`) ?? memory.get(key) ?? null;
+    return localStorage.getItem(`silvermoon.${key}`) ?? memory.get(key) ?? null;
   } catch {
     return memory.get(key) ?? null;
   }

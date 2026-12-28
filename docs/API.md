@@ -1,8 +1,8 @@
 # API
 
-Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/swagger`. The frontend calls the same paths under `/api`, which Vite forwards. Requests and answers are JSON; the shapes are in `src/Dgroup.Application/Contracts/`, in one folder per controller.
+Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/swagger`. The frontend calls the same paths under `/api`, which Vite forwards. Requests and answers are JSON; the shapes are in `src/SilverMoon.Application/Contracts/`, in one folder per controller.
 
-- **Sign-in:** every endpoint needs the session cookie that Google sign-in sets (`dgroup_session`), and answers 401 without it; only `/health` and the sign-in routes are open. The signed-in name is recorded with every change; the header `X-Client-Id` says from which window, so a window is not told about its own changes.
+- **Sign-in:** every endpoint needs the session cookie that Google sign-in sets (`silvermoon_session`), and answers 401 without it; only `/health` and the sign-in routes are open. The signed-in name is recorded with every change; the header `X-Client-Id` says from which window, so a window is not told about its own changes.
 - **Errors** are problem details with a `code` from `ErrorCode`, for example `AmountRequired`; the frontend has a text for each.
 - **Deleting** only marks a record; `POST /activity/restore` brings it back.
 - **Live updates:** the SignalR hub `/live` sends `changed` with a `DataChange` after every save: which project and kinds of records, what, how many and by whom.

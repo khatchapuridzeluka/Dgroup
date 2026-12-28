@@ -1,4 +1,4 @@
-# D Group
+# SILVERMOON
 
 The company's Excel workbook as a web app: expenses, units, sales, payments, partners, budget and calculations of a building project, with totals, charts, history and live updates. Same architecture and conventions as gradewise (the Teaching-assistant repository). The product specification is in [docs/SPECIFICATION.md](docs/SPECIFICATION.md); this first version leaves out its AI, bots, alerts, sign-in and roles.
 
@@ -13,18 +13,18 @@ If a task seems to need one of these broken, stop and ask Luka.
 
 ## Commands
 
-Run from the repository root; they work in bash and PowerShell alike. `.claude/launch.json` has `api` and `frontend` entries; `.run/` has Rider's `Database`, `API`, `Frontend` and `D Group` (the last two together).
+Run from the repository root; they work in bash and PowerShell alike. `.claude/launch.json` has `api` and `frontend` entries; `.run/` has Rider's `Database`, `API`, `Frontend` and `SILVERMOON` (the last two together).
 
 ```bash
 docker compose up -d                                          # Postgres 18 on 127.0.0.1:5433 (gradewise uses 5432)
 
 # Tests on Microsoft.Testing.Platform (global.json), which needs --project
-dotnet test --project tests/Dgroup.Tests
-dotnet test --project tests/Dgroup.Tests --filter-class "*DealServiceTests"
+dotnet test --project tests/SilverMoon.Tests
+dotnet test --project tests/SilverMoon.Tests --filter-class "*DealServiceTests"
 
 # API on :5026; Development applies pending migrations and imports data/*.xlsx when there is no project
-dotnet run --project src/Dgroup.WebAPI --launch-profile http
-dotnet run --project src/Dgroup.WebAPI -- --migrate           # only migrates; outside Development this is not done at the start
+dotnet run --project src/SilverMoon.WebAPI --launch-profile http
+dotnet run --project src/SilverMoon.WebAPI -- --migrate           # only migrates; outside Development this is not done at the start
 
 # Frontend: dev server on :5174, which forwards /api and the live connection to :5026 (set API_URL for another API)
 npm --prefix frontend install
@@ -34,22 +34,22 @@ npm --prefix frontend run gen:api                             # regenerate front
 
 # EF Core migrations (dotnet-ef is a local tool); stop the API first, they build it
 dotnet tool restore
-dotnet ef migrations add <Name> --project src/Dgroup.Infrastructure --startup-project src/Dgroup.WebAPI --output-dir Persistence/Migrations
+dotnet ef migrations add <Name> --project src/SilverMoon.Infrastructure --startup-project src/SilverMoon.WebAPI --output-dir Persistence/Migrations
 
 # User-secrets of the WebAPI project; Luka fills in the values, never print them (no `user-secrets list`)
-dotnet user-secrets set "Google:ClientId" "<client-id>" --project src/Dgroup.WebAPI
-dotnet user-secrets set "Google:ClientSecret" "<client-secret>" --project src/Dgroup.WebAPI
-dotnet user-secrets set "Auth:AllowedEmails:0" "<email>" --project src/Dgroup.WebAPI
-dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project src/Dgroup.WebAPI
+dotnet user-secrets set "Google:ClientId" "<client-id>" --project src/SilverMoon.WebAPI
+dotnet user-secrets set "Google:ClientSecret" "<client-secret>" --project src/SilverMoon.WebAPI
+dotnet user-secrets set "Auth:AllowedEmails:0" "<email>" --project src/SilverMoon.WebAPI
+dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project src/SilverMoon.WebAPI
 
 # The deployed images, as CI builds them (deploy/; see README, "Deployment")
-docker build -f deploy/api.Dockerfile -t dgroup-api .
-docker build -f deploy/web.Dockerfile -t dgroup-web .
+docker build -f deploy/api.Dockerfile -t silvermoon-api .
+docker build -f deploy/web.Dockerfile -t silvermoon-web .
 ```
 
 ## Definition of done
 
-1. `dotnet test --project tests/Dgroup.Tests` passes.
+1. `dotnet test --project tests/SilverMoon.Tests` passes.
 2. The build shows no IDE0011 (braces) warnings.
 3. If contracts changed, the API types are regenerated and the frontend type-checks.
 4. If the change touches something the README or `docs/` describe, they are updated in the same change.
@@ -60,11 +60,11 @@ docker build -f deploy/web.Dockerfile -t dgroup-web .
 Monolith, onion layering, four projects and tests on .NET 10:
 
 ```
-src/Dgroup.Domain          records, enums and pure rules (money, categories)
-src/Dgroup.Application     use cases, ports, contracts, Import/ (reads the workbook)
-src/Dgroup.Infrastructure  EF Core/Postgres, history, .xlsx reading and writing
-src/Dgroup.WebAPI          thin controllers, OpenAPI, live hub, DI composition root
-tests/Dgroup.Tests         xUnit v3, with fakes
+src/SilverMoon.Domain          records, enums and pure rules (money, categories)
+src/SilverMoon.Application     use cases, ports, contracts, Import/ (reads the workbook)
+src/SilverMoon.Infrastructure  EF Core/Postgres, history, .xlsx reading and writing
+src/SilverMoon.WebAPI          thin controllers, OpenAPI, live hub, DI composition root
+tests/SilverMoon.Tests         xUnit v3, with fakes
 frontend/                  React + Vite
 ```
 
@@ -90,7 +90,7 @@ frontend/                  React + Vite
 ### The assistant
 
 - Every call of the language model goes through `ILanguageModel`; only `Infrastructure/LanguageModel/` uses the Anthropic SDK. Each call is saved as a `ModelCall` with its tokens, also when it failed.
-- The prompt is `src/Dgroup.Application/Prompts/chat.md`. Wording goes there, never in C# strings.
+- The prompt is `src/SilverMoon.Application/Prompts/chat.md`. Wording goes there, never in C# strings.
 - **Never make paid calls** to test something unless the owner asks for it; use `FakeLanguageModel`. The API key lives only in user-secrets (`Anthropic:ApiKey`) or `ANTHROPIC_API_KEY`; never print it.
 - **Tools** are public methods marked `[AgentTool("name")]` with a `[Description]`, in classes in `Application/Tools/`. A tool calls an existing service and returns plain text with every total, rank and share already worked out in C#, so the model never calculates and the assistant always agrees with the pages. Arithmetic goes through `calculate`. Bad input comes back as text that tells the model what to fix.
 - Tools are general queries with filters and a grouping, not one tool per question. Add a filter to an existing tool before adding a tool.
@@ -100,7 +100,7 @@ frontend/                  React + Vite
 
 ### Conventions
 
-- **One type per file**, named after it. Namespaces match folders, except that every contract is in the flat `Dgroup.Application.Contracts`, in a folder named after its controller. Only `private` helper types may be nested. SA1402 and SA1649 are errors.
+- **One type per file**, named after it. Namespaces match folders, except that every contract is in the flat `SilverMoon.Application.Contracts`, in a folder named after its controller. Only `private` helper types may be nested. SA1402 and SA1649 are errors.
 - **Contracts** end in `Response` (returned), `Request` (taken) or `Summary` (result of an action), never in `Dto`. Names are unique, because Swagger and the generated types use the bare name; `ContractsTests` checks that.
 - **Records** have `init` properties, one per line, never a positional parameter list, and are built with object initializers. What must be set is `required`; `RecordsTests` checks the rest.
 - **Controllers** are thin: call one service and return its result as `ActionResult<T>`, with a block body, an `Async` suffix, a one-sentence `<summary>` and one `<response code>` line per status.

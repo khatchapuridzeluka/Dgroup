@@ -1,6 +1,6 @@
 # How the workbook is read
 
-The import (`src/Dgroup.Application/Import/`) turns the company's workbook into records. It is the same code for the preview and the real import, and it saves nothing itself. Two rules hold for all of it:
+The import (`src/SilverMoon.Application/Import/`) turns the company's workbook into records. It is the same code for the preview and the real import, and it saves nothing itself. Two rules hold for all of it:
 
 1. **Nothing is guessed silently.** Whatever is corrected, moved or left out becomes a note with its cell, which the Excel page shows before the import.
 2. **Every total of the workbook is checked.** It is either reached exactly or the difference is explained by name (`ImportChecks`).

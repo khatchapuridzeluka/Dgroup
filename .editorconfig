@@ -23,9 +23,9 @@ dotnet_analyzer_diagnostic.category-StyleCop.CSharp.ReadabilityRules.severity = 
 dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpacingRules.severity = none
 dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpecialRules.severity = none
 
-# Contracts sit in feature folders that share one flat namespace (Dgroup.Application.Contracts), because
+# Contracts sit in feature folders that share one flat namespace (SilverMoon.Application.Contracts), because
 # Swagger names every schema by its bare type name (see CLAUDE.md).
-[src/Dgroup.Application/Contracts/**.cs]
+[src/SilverMoon.Application/Contracts/**.cs]
 dotnet_diagnostic.IDE0130.severity = none
 resharper_check_namespace_highlighting = none
 

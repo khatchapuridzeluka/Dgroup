@@ -171,7 +171,7 @@ export const en: Dictionary = {
     sections: [
       {
         heading: "Who we are",
-        body: "D Group is the internal app of a construction company: it keeps its expenses, units, sales, partners and budget. Only people the company allows can use it. Contact: khachapuridzelukacpp@gmail.com.",
+        body: "SILVERMOON is the internal app of a construction company: it keeps its expenses, units, sales, partners and budget. Only people the company allows can use it. Contact: khachapuridzelukacpp@gmail.com.",
       },
       {
         heading: "What we keep",
@@ -195,7 +195,7 @@ export const en: Dictionary = {
     prompt: "Sign in with your Google account to continue.",
     signIn: "Sign in with Google",
     checking: "Checking sign-in…",
-    notAllowed: "This Google account is not allowed to use D Group. Sign in with an allowed account.",
+    notAllowed: "This Google account is not allowed to use SILVERMOON. Sign in with an allowed account.",
     failed: "Google sign-in did not complete. Try again.",
     signedInAs: "Signed in as",
     signOut: "Sign out",

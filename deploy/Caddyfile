@@ -1,14 +1,6 @@
-# D Group's web server. It is not public: gradewise's Caddy on the same VM owns ports 80 and 443, gets the HTTPS
-# certificate for D Group's domain and passes its requests here over the shared "edge" network. Trusting the private
-# ranges keeps the X-Forwarded-Proto and Host that Caddy sets, so the API builds https:// addresses for Google.
-{
-	auto_https off
-	servers {
-		trusted_proxies static private_ranges
-	}
-}
-
-:80 {
+# SILVERMOON's public web server, the only service with open ports. It gets and renews the HTTPS certificate for the
+# domain itself (kept on the caddy-data volume), serves the React app and passes /api/* to the API.
+{$DOMAIN:silvermoon.gradewise.ge} {
 	encode zstd gzip
 
 	handle_path /api/* {

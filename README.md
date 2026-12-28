@@ -1,4 +1,4 @@
-# D Group
+# SILVERMOON
 
 **The company's Excel workbook as a shared web app.** Expenses, apartments, sales, payments, partners, the bank, the budget and small calculations: everything from the workbook is here, every total is calculated, and every open window shows a change at once.
 
@@ -30,22 +30,22 @@ You need the .NET 10 SDK, Node.js 22 or newer and Docker.
 
 ```bash
 docker compose up -d                                              # Postgres 18 on 127.0.0.1:5433
-dotnet run --project src/Dgroup.WebAPI --launch-profile http      # API on :5026, Swagger at /swagger
+dotnet run --project src/SilverMoon.WebAPI --launch-profile http      # API on :5026, Swagger at /swagger
 npm --prefix frontend install                                     # once
 npm --prefix frontend run dev                                     # the app on http://localhost:5174
 ```
 
-In Rider, open `Dgroup.sln`, add a Docker connection named `Docker` once (Settings, Build, Docker), run `Database`, then `D Group`, which starts the API and the website and opens the site.
+In Rider, open `SilverMoon.sln`, add a Docker connection named `Docker` once (Settings, Build, Docker), run `Database`, then `SILVERMOON`, which starts the API and the website and opens the site.
 
 The first start creates the tables and, when there is no project yet, imports the first `.xlsx` file in [`data/`](data/README.md), so the app opens with the real numbers. To start over, run `docker compose down -v` and start again.
 
 Sign-in is with Google, and only the allowed accounts get in, locally too. Use a Web application OAuth client (gradewise's works) with `http://localhost:5174/api/auth/signin-google` as an authorized redirect URI, and put its values and your email in user-secrets, never in the repository. The assistant also needs an Anthropic API key; everything else works without it.
 
 ```bash
-dotnet user-secrets set "Google:ClientId" "<client-id>" --project src/Dgroup.WebAPI
-dotnet user-secrets set "Google:ClientSecret" "<client-secret>" --project src/Dgroup.WebAPI
-dotnet user-secrets set "Auth:AllowedEmails:0" "<your Gmail>" --project src/Dgroup.WebAPI
-dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project src/Dgroup.WebAPI
+dotnet user-secrets set "Google:ClientId" "<client-id>" --project src/SilverMoon.WebAPI
+dotnet user-secrets set "Google:ClientSecret" "<client-secret>" --project src/SilverMoon.WebAPI
+dotnet user-secrets set "Auth:AllowedEmails:0" "<your Gmail>" --project src/SilverMoon.WebAPI
+dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project src/SilverMoon.WebAPI
 ```
 
 ## Architecture
@@ -76,11 +76,11 @@ flowchart LR
 
 | Folder | What is in it |
 |---|---|
-| `src/Dgroup.Domain` | Records (`Expense`, `Unit`, `Deal`, `Payment`, `FundingSource`, `BudgetItem`, `Calculation`) and rules: rounding, the default categories and how a category is guessed |
-| `src/Dgroup.Application` | Use cases, contracts and ports; `Import/` reads the workbook |
-| `src/Dgroup.Infrastructure` | EF Core with Postgres, the history, reading and writing `.xlsx` files without a library |
-| `src/Dgroup.WebAPI` | Controllers, error answers, the live hub, start-up |
-| `tests/Dgroup.Tests` | xUnit v3: money rules, use cases with fakes, the import against a small made-up workbook and, when it is in `data/`, the real one |
+| `src/SilverMoon.Domain` | Records (`Expense`, `Unit`, `Deal`, `Payment`, `FundingSource`, `BudgetItem`, `Calculation`) and rules: rounding, the default categories and how a category is guessed |
+| `src/SilverMoon.Application` | Use cases, contracts and ports; `Import/` reads the workbook |
+| `src/SilverMoon.Infrastructure` | EF Core with Postgres, the history, reading and writing `.xlsx` files without a library |
+| `src/SilverMoon.WebAPI` | Controllers, error answers, the live hub, start-up |
+| `tests/SilverMoon.Tests` | xUnit v3: money rules, use cases with fakes, the import against a small made-up workbook and, when it is in `data/`, the real one |
 | `frontend/` | React + Vite |
 | `docs/` | [Features](docs/FEATURES.md), [API](docs/API.md), [how the workbook is read](docs/EXCEL.md), [specification](docs/SPECIFICATION.md) |
 
@@ -91,38 +91,38 @@ flowchart LR
 ## Tests
 
 ```bash
-dotnet test --project tests/Dgroup.Tests
+dotnet test --project tests/SilverMoon.Tests
 npm --prefix frontend run build      # type check and production build
 ```
 
 ## Deployment
 
-D Group runs on the same VM as gradewise, at `https://dgroup.gradewise.ge`, with Docker Compose; everything is in `deploy/`:
+SILVERMOON runs on its own VM, Google Cloud's free-tier `e2-micro` (2 shared vCPUs, 1 GB of memory, a 2 GB swap file, Ubuntu 24.04) in `us-central1`, at `https://silvermoon.gradewise.ge`, with Docker Compose; everything is in `deploy/`:
 
 | Service | Image | Role |
 |---|---|---|
-| `web` | `deploy/web.Dockerfile` | Caddy serving the built React app (falling back to `index.html` for its routes) and passing `/api/*`, the live connection included, to the API with the prefix stripped, as Vite does locally. Not public: gradewise's Caddy owns ports 80 and 443, gets the HTTPS certificate for D Group's domain and passes its requests to `dgroup-web` over the shared Docker network `edge`. |
+| `web` | `deploy/web.Dockerfile` | Caddy serving the built React app (falling back to `index.html` for its routes) and passing `/api/*`, the live connection included, to the API with the prefix stripped, as Vite does locally. The only public service: it listens on ports 80 and 443 and gets and renews the HTTPS certificate for `DOMAIN` itself, keeping it on the `caddy-data` volume. |
 | `app` | `deploy/api.Dockerfile` | The API on port 8080, reachable only from `web`. Runs as a non-root user and keeps the sign-in keys on the `app-data` volume, so sessions survive a restart. |
 | `migrate` | same as `app` | Runs once before `app` with `--migrate`: applies pending migrations and exits. |
 | `postgres` | `postgres:18` | The database, on the `postgres-data` volume, not published. |
 
 Before the first deploy:
 
-1. **DNS:** an `A` record for `dgroup.gradewise.ge` pointing at the VM's IP address.
-2. **Gradewise** deployed with the `edge` network and the `dgroup.gradewise.ge` block in its Caddyfile (both in gradewise's `deploy/`).
-3. **Google:** on the OAuth client, add `https://dgroup.gradewise.ge/api/auth/signin-google` as an authorized redirect URI.
-4. **On the VM:** `mkdir ~/Dgroup`, copy `deploy/.env.example` to `~/Dgroup/.env` and fill it in. If the repository is not under `khatchapuridzeluka`, add `IMAGE_PREFIX=ghcr.io/<owner>/dgroup`.
+1. **DNS:** an `A` record for `silvermoon.gradewise.ge` pointing at the VM's IP address. The VM's address is ephemeral: it stays through restarts but changes if the VM is stopped, and then the record must change too.
+2. **The VM:** ports 80 and 443 open (the console's "Allow HTTP/HTTPS traffic"), Docker installed and the VM user in the `docker` group.
+3. **Google:** on the OAuth client, add `https://silvermoon.gradewise.ge/api/auth/signin-google` as an authorized redirect URI.
+4. **On the VM:** `mkdir ~/SilverMoon`, copy `deploy/.env.example` to `~/SilverMoon/.env` and fill it in. If the repository is not under `khatchapuridzeluka`, add `IMAGE_PREFIX=ghcr.io/<owner>/silvermoon`.
 
 The deployed copy runs in Production: no Swagger, no automatic migrations or workbook import on start, and the configuration comes only from `.env`. It starts empty: import the workbook on the **ექსელი** page, or copy the local database:
 
 ```bash
-docker exec dgroup-postgres pg_dump -U dgroup -Fc dgroup > dgroup.dump                    # on this computer
-docker compose exec -T postgres pg_restore -U dgroup -d dgroup --clean --if-exists < dgroup.dump   # on the VM, in ~/Dgroup
+docker exec silvermoon-postgres pg_dump -U silvermoon -Fc silvermoon > silvermoon.dump                    # on this computer
+docker compose exec -T postgres pg_restore -U silvermoon -d silvermoon --clean --if-exists < silvermoon.dump   # on the VM, in ~/SilverMoon
 ```
 
 ### WhatsApp
 
-The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://dgroup.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. A voice message is downloaded from Meta, turned into text by ElevenLabs Scribe (Georgian) and answered like a written question; the recording itself is not kept. Without `ELEVENLABS_API_KEY` the bot asks for a written question instead. Photos and other files are not read.
+The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://silvermoon.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. A voice message is downloaded from Meta, turned into text by ElevenLabs Scribe (Georgian) and answered like a written question; the recording itself is not kept. Without `ELEVENLABS_API_KEY` the bot asks for a written question instead. Photos and other files are not read.
 
 Setting it up, in test mode (free, no business verification, up to 5 numbers):
 
@@ -130,10 +130,10 @@ Setting it up, in test mode (free, no business verification, up to 5 numbers):
 2. **WhatsApp → API Setup:** under **To**, add and confirm every number that will write to the bot. Note the **Phone number ID**.
 3. **A permanent token:** in Meta Business settings, create a system user, give it the app with full control, and generate a token with `whatsapp_business_messaging` and `whatsapp_business_management`. The token on the API Setup page expires after a day.
 4. **App settings → Basic:** note the **App secret**.
-5. Fill in the `WHATSAPP_*` lines of `.env` on the VM (the verify token is any text you make up), and `ELEVENLABS_API_KEY` for voice messages, then run `docker compose pull && docker compose up -d` in `~/Dgroup` (without `pull`, Compose may start an older `latest` image).
-6. **WhatsApp → Configuration → Webhook:** callback URL `https://dgroup.gradewise.ge/api/whatsapp/webhook`, the same verify token, **Verify and save**; then subscribe to the **messages** field.
-7. **Connect the WhatsApp account to the app**, which Meta does not always do itself (`subscribed_apps` then lists only Meta's own test app): on the VM, in `~/Dgroup`, `set -a && . ./.env && set +a`, then `curl -X POST "https://graph.facebook.com/v23.0/<WhatsApp account ID>/subscribed_apps" -H "Authorization: Bearer $WHATSAPP_ACCESS_TOKEN"`.
-8. **Publish** the app (it needs the privacy policy URL `https://dgroup.gradewise.ge/privacy`): an unpublished app gets only the dashboard's test events, no real messages.
+5. Fill in the `WHATSAPP_*` lines of `.env` on the VM (the verify token is any text you make up), and `ELEVENLABS_API_KEY` for voice messages, then run `docker compose pull && docker compose up -d` in `~/SilverMoon` (without `pull`, Compose may start an older `latest` image).
+6. **WhatsApp → Configuration → Webhook:** callback URL `https://silvermoon.gradewise.ge/api/whatsapp/webhook`, the same verify token, **Verify and save**; then subscribe to the **messages** field.
+7. **Connect the WhatsApp account to the app**, which Meta does not always do itself (`subscribed_apps` then lists only Meta's own test app): on the VM, in `~/SilverMoon`, `set -a && . ./.env && set +a`, then `curl -X POST "https://graph.facebook.com/v23.0/<WhatsApp account ID>/subscribed_apps" -H "Authorization: Bearer $WHATSAPP_ACCESS_TOKEN"`.
+8. **Publish** the app (it needs the privacy policy URL `https://silvermoon.gradewise.ge/privacy`): an unpublished app gets only the dashboard's test events, no real messages.
 
 ### Continuous deployment
 
@@ -143,12 +143,12 @@ Setting it up, in test mode (free, no business verification, up to 5 numbers):
 |---|---|
 | Backend tests | `dotnet test` on Ubuntu. No test calls a paid model. |
 | Frontend build | `npm ci`, the type check and production build, then `caddy validate` on `deploy/Caddyfile`. |
-| Build and push images | Push to `master` only, after both checks pass: builds `deploy/api.Dockerfile` and `deploy/web.Dockerfile` and pushes them to GitHub's registry as `ghcr.io/<owner>/dgroup-api` and `-web`, tagged `latest` and with the commit. |
-| Deploy to the VM | Only when the repository has the `VM_HOST` secret (without it the deploy shows as skipped). Over SSH: checks that `.env` and the `edge` network exist, copies `deploy/docker-compose.yml` into `~/Dgroup`, logs in to the registry with the run's short-lived token, pulls the images tagged with the commit, runs `docker compose up -d` (the `migrate` service applies new migrations first) and logs out. The VM needs no copy of the repository. |
+| Build and push images | Push to `master` only, after both checks pass: builds `deploy/api.Dockerfile` and `deploy/web.Dockerfile` and pushes them to GitHub's registry as `ghcr.io/<owner>/silvermoon-api` and `-web`, tagged `latest` and with the commit. |
+| Deploy to the VM | Only when the repository has the `VM_HOST` secret (without it the deploy shows as skipped). Over SSH: checks that `.env` exists, copies `deploy/docker-compose.yml` into `~/SilverMoon`, logs in to the registry with the run's short-lived token, pulls the images tagged with the commit, runs `docker compose up -d` (the `migrate` service applies new migrations first) and logs out. The VM needs no copy of the repository. |
 
-One-time setup, the same as gradewise's (the same deploy key works):
+One-time setup:
 
-1. **Repository secrets** (GitHub → Settings → Secrets and variables → Actions): `VM_SSH_KEY` (the deploy key's private key), `VM_HOST` (the VM's IP address; without it the deploy is skipped), `VM_USER` (the VM user, in the `docker` group) and, optionally, `VM_HOST_KEY`. If the folder on the VM is not `~/Dgroup`, set the variable `VM_APP_DIR`.
+1. **Repository secrets** (GitHub → Settings → Secrets and variables → Actions): `VM_SSH_KEY` (the deploy key's private key), `VM_HOST` (the VM's IP address; without it the deploy is skipped), `VM_USER` (the VM user, in the `docker` group) and, optionally, `VM_HOST_KEY` (the VM's SSH host key; it changes with a new VM, so update or delete it then). If the folder on the VM is not `~/SilverMoon`, set the variable `VM_APP_DIR`.
 2. **An environment** named `production` (Settings → Environments), where a required reviewer can be added to approve each deploy.
 
 ## Data and privacy
