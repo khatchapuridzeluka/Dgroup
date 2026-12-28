@@ -117,6 +117,24 @@ docker exec buildmore-postgres pg_dump -U buildmore -Fc buildmore > buildmore.du
 docker compose exec -T postgres pg_restore -U buildmore -d buildmore --clean --if-exists < buildmore.dump   # on the VM, in ~/BuildMore
 ```
 
+### Backups
+
+Every night at 03:00 Tbilisi time (cron at 23:00 UTC), `deploy/backup.sh` on the VM saves the whole database with `pg_dump` (custom format, plan pictures included) to `~/BuildMore/backups/buildmore-<date>.dump`, with its SHA-256 next to it, checks that the copy reads back, and keeps the newest 14 (`BACKUP_KEEP`). CI copies the script, installs the cron line and makes one copy on every deploy; `backups/backup.log` shows each run.
+
+The copies leave the VM through `deploy/pull-backups.ps1` on the Windows computer: over SSH with the deploy key it fetches the copies it does not have yet, checks each SHA-256, keeps the newest 60 and logs each run to `pull.log`. They go to `OneDrive\Backups\BuildMore` (so OneDrive also holds them), or `~\Backups\BuildMore` without OneDrive. The copies hold buyers' names and phone numbers: keep them in a personal folder, never in the repository. Once, from the repository folder, to fetch every day at 12:00 (or as soon as the computer is on again):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File deploy\pull-backups.ps1 -Register
+```
+
+Restoring a night, on the VM or on a new one with the stack running (it replaces everything in the database):
+
+```bash
+scp -i $HOME\dgroup_deploy_key "$env:OneDrive\Backups\BuildMore\buildmore-2026-12-28.dump" <user>@<VM>:BuildMore/backups/   # on the computer, if the VM lacks it
+docker compose exec -T postgres pg_restore -U buildmore -d buildmore --clean --if-exists < backups/buildmore-2026-12-28.dump  # on the VM, in ~/BuildMore
+docker compose restart app
+```
+
 ### WhatsApp
 
 The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://silvermoon.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. A voice message is downloaded from Meta, turned into text by ElevenLabs Scribe (Georgian) and answered like a written question; the recording itself is not kept. Without `ELEVENLABS_API_KEY` the bot asks for a written question instead. Photos and other files are not read.
@@ -141,7 +159,7 @@ Setting it up, in test mode (free, no business verification, up to 5 numbers):
 | Backend tests | `dotnet test` on Ubuntu. No test calls a paid model. |
 | Frontend build | `npm ci`, the type check and production build, then `caddy validate` on `deploy/Caddyfile`. |
 | Build and push images | Push to `master` only, after both checks pass: builds `deploy/api.Dockerfile` and `deploy/web.Dockerfile` and pushes them to GitHub's registry as `ghcr.io/<owner>/buildmore-api` and `-web`, tagged `latest` and with the commit. |
-| Deploy to the VM | Only when the repository has the `VM_HOST` secret (without it the deploy shows as skipped). Over SSH: checks that `.env` exists (moving `~/SilverMoon`, the folder of the app's earlier name, to `~/BuildMore` once, after stopping its containers), copies `deploy/docker-compose.yml` into `~/BuildMore`, logs in to the registry with the run's short-lived token, pulls the images tagged with the commit, runs `docker compose up -d` (the `migrate` service applies new migrations first) and logs out. The VM needs no copy of the repository. |
+| Deploy to the VM | Only when the repository has the `VM_HOST` secret (without it the deploy shows as skipped). Over SSH: checks that `.env` exists (moving `~/SilverMoon`, the folder of the app's earlier name, to `~/BuildMore` once, after stopping its containers), copies `deploy/docker-compose.yml` into `~/BuildMore`, logs in to the registry with the run's short-lived token, pulls the images tagged with the commit, runs `docker compose up -d` (the `migrate` service applies new migrations first) and logs out; then copies `deploy/backup.sh`, schedules it nightly and makes one backup (see Backups). The VM needs no copy of the repository. |
 
 One-time setup:
 

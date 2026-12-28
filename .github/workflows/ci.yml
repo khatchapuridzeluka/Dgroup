@@ -173,6 +173,7 @@ jobs:
           fi
           SCRIPT
           remote "cat > $VM_APP_DIR/docker-compose.yml" < deploy/docker-compose.yml
+          remote "cat > $VM_APP_DIR/backup.sh && chmod 700 $VM_APP_DIR/backup.sh" < deploy/backup.sh
 
           printf '%s' "$REGISTRY_TOKEN" | remote docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
           remote bash -s -- "$VM_APP_DIR" "$COMMIT" <<'SCRIPT'
@@ -183,4 +184,25 @@ jobs:
           docker compose pull web app migrate
           docker compose up -d --no-build --remove-orphans
           docker image prune -f
+          SCRIPT
+
+      - name: Schedule the nightly backup and make one now
+        shell: bash
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+          VM_APP_DIR: ${{ vars.VM_APP_DIR || '~/BuildMore' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$VM_USER@$VM_HOST" bash -s -- "$VM_APP_DIR" <<'SCRIPT'
+          set -euo pipefail
+          dir="${1/#\~/$HOME}"
+          if [ "$(date +%z)" != "+0000" ]; then
+            echo "::warning::The VM's clock is not on UTC ($(date +%Z)), so the backup does not run at 03:00 in Tbilisi."
+          fi
+          { crontab -l 2>/dev/null | grep -v '/backup.sh$' || true; echo "0 23 * * * $dir/backup.sh"; } | crontab -
+          if ! "$dir/backup.sh"; then
+            tail -n 5 "$dir/backups/backup.log"
+            exit 1
+          fi
+          tail -n 1 "$dir/backups/backup.log"
           SCRIPT

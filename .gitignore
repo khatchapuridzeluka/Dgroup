@@ -44,3 +44,7 @@ _to_delete/
 # OS
 .DS_Store
 Thumbs.db
+
+# Database copies hold buyers' details.
+*.dump
+backups/
