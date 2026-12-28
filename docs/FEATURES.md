@@ -11,6 +11,7 @@ What each page does and the rules behind its figures. Every total here comes fro
 - **Deleting** happens at once and the message offers to undo it. A buyer with payments, a category and a project ask first and say what goes with them. Everything deleted can be brought back from the history.
 - **Search** (`Ctrl+K`) finds pages, units by number, buyers by name or phone, expenses, and things to add.
 - **Live.** A change appears in every open window without a refresh; its row is yellow for a moment and the others see who did what. Without a connection the header says so, nothing typed is lost, and it reconnects by itself.
+- **Project logo.** The project menu in the header shows the project's logo when `frontend/public/project-logos/` has an SVG named after it, in lower case with other characters as `-` (`silvermoon.svg` for SILVERMOON), and otherwise its first letter.
 - **Language.** Georgian, with English in the header. The choice is kept in the browser.
 - **Phone.** Every page works at phone width; long tables become lists that open with a tap.
 

@@ -243,6 +243,11 @@ function ProjectSwitcher() {
 }
 
 function ProjectMark({ name }: { name: string }) {
+  const logo = `/project-logos/${encodeURIComponent(name.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-"))}.svg`;
+  const [missing, setMissing] = useState<string | null>(null);
+  if (name.trim() && missing !== logo) {
+    return <img src={logo} alt="" aria-hidden className="h-8 w-8 shrink-0 rounded" onError={() => setMissing(logo)} />;
+  }
   return (
     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand-deep text-[15px] font-semibold text-white" aria-hidden>
       {name.trim().charAt(0)}
