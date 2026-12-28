@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<Unit> Units => Set<Unit>();
+    public DbSet<UnitPlan> UnitPlans => Set<UnitPlan>();
     public DbSet<Deal> Deals => Set<Deal>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Expense> Expenses => Set<Expense>();

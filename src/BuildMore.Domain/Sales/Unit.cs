@@ -32,6 +32,9 @@ public class Unit : TrackedRecord
 
     public string? Note { get; private set; }
 
+    /// <summary>When its plan picture was last uploaded; null without one.</summary>
+    public DateTimeOffset? PlanAt { get; private set; }
+
     public override RecordType RecordType => RecordType.Unit;
 
     public override string Title => Label(Type, Number);
@@ -44,6 +47,11 @@ public class Unit : TrackedRecord
         Area = area;
         Price = price;
         Note = Text.OrNull(note);
+    }
+
+    public void SetPlan(DateTimeOffset? at)
+    {
+        PlanAt = at;
     }
 
     public void ChangePrice(decimal price)

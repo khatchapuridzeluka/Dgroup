@@ -18,6 +18,9 @@ public record UnitResponse
     public decimal? PricePerM2 { get; init; }
     public required UnitStatus Status { get; init; }
     public string? Note { get; init; }
+
+    /// <summary>When the plan picture was last uploaded; null when the unit has none.</summary>
+    public DateTimeOffset? PlanAt { get; init; }
     public Guid? DealId { get; init; }
     public string? BuyerName { get; init; }
     public decimal? Remaining { get; init; }

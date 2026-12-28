@@ -1989,6 +1989,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/units/{unitId}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the unit's plan picture: the lighter copy for the page, or with original the file as it was uploaded. */
+        get: {
+            parameters: {
+                query?: {
+                    original?: boolean;
+                };
+                header?: never;
+                path: {
+                    unitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The picture */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/webp": string;
+                        "image/png": string;
+                        "image/jpeg": string;
+                        "application/json": string;
+                    };
+                };
+                /** @description No unit with this ID, or the unit has no plan */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /** Uploads the unit's plan picture (PNG, JPEG or WebP), replacing the one it had. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Plan saved; returns the unit */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnitResponse"];
+                    };
+                };
+                /** @description No file, or not a picture that can be read */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No unit with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Removes the unit's plan picture. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Plan removed; returns the unit */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnitResponse"];
+                    };
+                };
+                /** @description No unit with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/units": {
         parameters: {
             query?: never;
@@ -2704,7 +2826,7 @@ export interface components {
          *     English text for it.
          * @enum {string}
          */
-        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "ParentDeleted" | "QuestionRequired" | "ChatNotConfigured" | "ChatKeyRejected" | "ChatLimitReached" | "ChatBusy" | "ChatUnavailable";
+        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "PictureUnreadable" | "ParentDeleted" | "QuestionRequired" | "ChatNotConfigured" | "ChatKeyRejected" | "ChatLimitReached" | "ChatBusy" | "ChatUnavailable";
         /** @description The newest official rate; both are null until the first one was received. */
         ExchangeRateResponse: {
             /** Format: date */
@@ -3215,6 +3337,11 @@ export interface components {
             pricePerM2?: number | null;
             status: components["schemas"]["UnitStatus"];
             note?: string | null;
+            /**
+             * Format: date-time
+             * @description When the plan picture was last uploaded; null when the unit has none.
+             */
+            planAt?: string | null;
             /** Format: uuid */
             dealId?: string | null;
             buyerName?: string | null;

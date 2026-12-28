@@ -30,6 +30,7 @@ public class FakeData
     public List<ExpenseCategory> Categories { get; } = [];
     public List<Expense> Expenses { get; } = [];
     public List<Unit> Units { get; } = [];
+    public List<UnitPlan> Plans { get; } = [];
     public List<Deal> Deals { get; } = [];
     public List<Payment> Payments { get; } = [];
     public List<ExchangeRate> Rates { get; } = [];

@@ -39,6 +39,7 @@ The key figures first: what is sold, received and still to receive, what is spen
 - **Analytics** (ანალიტიკა), per type of unit: what is received, still owed and possible from the free units; status and price per square metre by floor and by size; every unit as a dot by size and price; the largest debts. A press on a dot or a debt opens the unit.
 - **New prices:** one price per square metre for all free units, for one type or one floor. The window shows how many change and the difference before it is done. Sold units never change.
 - **Details** open beside the page: the unit, its buyer and every payment, all of which can be changed there.
+- **Plan:** apartments and commercial spaces can have a picture of their plan in the details. The page shows a light WebP copy (at most 1600 px); a click enlarges it to the file as it was uploaded, which also opens in a new window at full resolution. Uploading again replaces it; the history records when. The pictures are kept in the database (`unit_plans`), so they are in its backups; the file stays exactly as uploaded, and the copy is made with SkiaSharp.
 
 ## Sales
 

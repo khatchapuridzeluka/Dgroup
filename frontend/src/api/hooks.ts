@@ -17,6 +17,7 @@ import {
   type RecordType,
   type RepriceRequest,
   requestHeaders,
+  type Unit,
   type UnitRequest,
   unwrap,
   type UnitType,
@@ -246,16 +247,22 @@ export const useDelete = () => useChange(({ type, id }: { type: DeletableType; i
 export const useRestore = () =>
   useChange((body: { recordType: RecordType; ids: string[] }) => unwrap(api.POST("/activity/restore", { body })));
 
-async function upload<T>(path: string, fields: Record<string, string | Blob>): Promise<T> {
+async function upload<T>(path: string, fields: Record<string, string | Blob>, method = "POST"): Promise<T> {
   const body = new FormData();
   for (const [name, value] of Object.entries(fields)) {
     body.append(name, value);
   }
 
-  const response = await fetch(`/api${path}`, { method: "POST", body, headers: requestHeaders() });
+  const response = await fetch(`/api${path}`, { method, body, headers: requestHeaders() });
   const content: unknown = await response.json().catch(() => undefined);
   return unwrap<T>(Promise.resolve({ data: content as T, error: content, response }));
 }
+
+export const useUploadPlan = () =>
+  useChange(({ unitId, file }: { unitId: string; file: File }) => upload<Unit>(`/units/${unitId}/plan`, { file }, "PUT"), { quiet: true });
+
+export const useDeletePlan = () =>
+  useChange((unitId: string) => unwrap(api.DELETE("/units/{unitId}/plan", { params: { path: { unitId } } })), { quiet: true });
 
 export const usePreviewImport = () =>
   useMutation({ mutationFn: (file: File) => upload<ImportPreview>("/import/preview", { file }), meta: { quiet: true } });

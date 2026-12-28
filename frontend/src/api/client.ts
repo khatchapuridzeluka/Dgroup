@@ -22,6 +22,10 @@ export type Category = Schemas["ExpenseCategoryResponse"];
 export type CategoryRequest = Schemas["ExpenseCategoryRequest"];
 export type CategoryKind = Schemas["CategoryKind"];
 export type Unit = Schemas["UnitResponse"];
+
+/** The address of a unit's plan picture; the upload time in it makes the browser load a new one when the plan changes. */
+export const planUrl = (unit: Unit, original = false) =>
+  `/api/units/${unit.id}/plan?${original ? "original=true&" : ""}v=${encodeURIComponent(unit.planAt ?? "")}`;
 export type UnitGroup = Schemas["UnitGroup"];
 export type UnitRequest = Schemas["UnitRequest"];
 export type UnitType = Schemas["UnitType"];

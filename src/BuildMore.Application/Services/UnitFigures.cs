@@ -29,6 +29,7 @@ internal static class UnitFigures
             PricePerM2 = PerM2(price, unit.Area),
             Status = Unit.StatusFor(deal?.Kind),
             Note = unit.Note,
+            PlanAt = unit.PlanAt,
             DealId = deal?.Id,
             BuyerName = deal?.BuyerName,
             Remaining = deal?.Remaining,

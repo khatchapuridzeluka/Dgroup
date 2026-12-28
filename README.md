@@ -12,7 +12,7 @@ One line per page; [docs/FEATURES.md](docs/FEATURES.md) has the detail.
 |---|---|
 | **Overview** (მიმოხილვა) | Sales, received, still to receive, spent and free apartments; money in and out per month; the building floor by floor; where the money went; the latest expenses |
 | **Expenses** (ხარჯები) | The journal as a sheet: the first row is always ready for the next expense, every cell is changed in place, rows can be pasted from Excel, several are changed or deleted at once; filters and totals; a second view with charts and analytics |
-| **Units** (ბინები) | The building drawn with real proportions, or a list; prices, buyers, selling a free unit, new prices for all free units at once |
+| **Units** (ბინები) | The building drawn with real proportions, or a list; prices, buyers, each apartment's plan picture, selling a free unit, new prices for all free units at once |
 | **Sales** (გაყიდვები) | Buyers with what is paid and left, all payments, the bank, utilities and VAT |
 | **History** (ისტორია) | Who added, changed or deleted what, with old and new values; brings deleted records back |
 | **Excel** (ექსელი) | Reads the company's workbook into a new project and shows first whether every total agrees; downloads the project as a workbook |
@@ -81,7 +81,7 @@ flowchart LR
 | `frontend/` | React + Vite |
 | `docs/` | [Features](docs/FEATURES.md), [API](docs/API.md), [how the workbook is read](docs/EXCEL.md), [specification](docs/SPECIFICATION.md) |
 
-**Backend:** C# and ASP.NET Core on .NET 10, EF Core 10 with Npgsql, SignalR, the Anthropic SDK, Swashbuckle, Serilog, PostgreSQL 18.
+**Backend:** C# and ASP.NET Core on .NET 10, EF Core 10 with Npgsql, SignalR, the Anthropic SDK, Swashbuckle, Serilog, SkiaSharp (plan pictures), PostgreSQL 18.
 
 **Frontend:** React 19, TypeScript, Vite, Tailwind CSS with the project's own components, TanStack Query, React Router, Recharts, lucide icons, the FiraGO typeface (bundled, nothing is loaded from the internet).
 

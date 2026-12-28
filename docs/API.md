@@ -58,6 +58,9 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 | `POST` | `/projects/{projectId}/units/reprice` | Sets the list price of the free units of one type, or of one floor, from a price per square metre; with preview it only shows the result. |
 | `PUT` | `/units/{id}` | Changes a unit. |
 | `DELETE` | `/units/{id}` | Deletes a unit that has no deal (it is only marked deleted and can be brought back). |
+| `GET` | `/units/{unitId}/plan?original=` | Returns the unit's plan picture: a WebP copy at most 1600 px on its longer side, or with `original=true` the file as it was uploaded. Cached by the browser for good; the unit's `planAt` goes into the address, so a new plan gets a new one. |
+| `PUT` | `/units/{unitId}/plan` | Uploads the plan picture (PNG, JPEG or WebP, up to 25 MB; form field `file`), replacing the one it had, and returns the unit. |
+| `DELETE` | `/units/{unitId}/plan` | Removes the plan picture and returns the unit. |
 
 ## Sales
 

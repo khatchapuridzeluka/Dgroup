@@ -27,6 +27,7 @@ public enum ErrorCode
     FileMissing,
     FileUnreadable,
     WorkbookUnknown,
+    PictureUnreadable,
     ParentDeleted,
     QuestionRequired,
     ChatNotConfigured,

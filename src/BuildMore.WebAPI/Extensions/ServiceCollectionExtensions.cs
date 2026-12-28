@@ -13,6 +13,7 @@ using BuildMore.Infrastructure.LanguageModel;
 using BuildMore.Infrastructure.SpeechToText;
 using BuildMore.Infrastructure.WhatsApp;
 using BuildMore.Infrastructure.Persistence;
+using BuildMore.Infrastructure.Pictures;
 using BuildMore.WebAPI.Authentication;
 using BuildMore.WebAPI.Background;
 using BuildMore.WebAPI.ExceptionHandling;
@@ -157,6 +158,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExpenseStore, ExpenseStore>();
         services.AddScoped<IExpenseCategoryStore, ExpenseCategoryStore>();
         services.AddScoped<IUnitStore, UnitStore>();
+        services.AddScoped<IUnitPlanStore, UnitPlanStore>();
         services.AddScoped<IDealStore, DealStore>();
         services.AddScoped<IActivityStore, ActivityStore>();
         services.AddScoped<IRecordStore, RecordStore>();
@@ -225,6 +227,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddExcel(this IServiceCollection services)
     {
         services.AddSingleton<IWorkbookReader, XlsxReader>();
+        services.AddSingleton<IPictureReader, SkiaPictureReader>();
         services.AddSingleton<IWorkbookWriter, XlsxWriter>();
 
         return services;
@@ -286,6 +289,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExpenseService, ExpenseService>();
         services.AddScoped<IExpenseCategoryService, ExpenseCategoryService>();
         services.AddScoped<IUnitService, UnitService>();
+        services.AddScoped<IUnitPlanService, UnitPlanService>();
         services.AddScoped<IDealService, DealService>();
         services.AddScoped<IActivityService, ActivityService>();
         services.AddScoped<IImportService, ImportService>();
