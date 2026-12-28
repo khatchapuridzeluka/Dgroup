@@ -14,6 +14,7 @@ One line per page; [docs/FEATURES.md](docs/FEATURES.md) has the detail.
 | **Expenses** (ხარჯები) | The journal as a sheet: the first row is always ready for the next expense, every cell is changed in place, rows can be pasted from Excel, several are changed or deleted at once; filters and totals; a second view with charts and analytics |
 | **Units** (ბინები) | The building drawn with real proportions, or a list; prices, buyers, each apartment's plan picture, selling a free unit, new prices for all free units at once |
 | **Sales** (გაყიდვები) | Buyers with what is paid and left, all payments, the bank, utilities and VAT |
+| **Documents** (დოკუმენტები) | Groups the people make themselves, such as construction plans or contracts; files uploaded into them by button or by dropping, which open in the page (PDFs, pictures) or download; optionally linked to a unit, where they also show |
 | **History** (ისტორია) | Who added, changed or deleted what, with old and new values; brings deleted records back |
 | **Excel** (ექსელი) | Reads the company's workbook into a new project and shows first whether every total agrees; downloads the project as a workbook |
 | **Settings** (პარამეტრები) | The project's details, the reserve dollar rate, the expense categories |
@@ -99,7 +100,7 @@ BuildMore runs on its own VM, Google Cloud's free-tier `e2-micro` (2 shared vCPU
 | Service | Image | Role |
 |---|---|---|
 | `web` | `deploy/web.Dockerfile` | Caddy serving the built React app (falling back to `index.html` for its routes) and passing `/api/*`, the live connection included, to the API with the prefix stripped, as Vite does locally. The only public service: it listens on ports 80 and 443 and gets and renews the HTTPS certificate for `DOMAIN` itself, keeping it on the `caddy-data` volume. |
-| `app` | `deploy/api.Dockerfile` | The API on port 8080, reachable only from `web`. Runs as a non-root user and keeps the sign-in keys on the `app-data` volume, so sessions survive a restart. |
+| `app` | `deploy/api.Dockerfile` | The API on port 8080, reachable only from `web`. Runs as a non-root user and keeps the sign-in keys and the documents' files (`/data/documents`) on the `app-data` volume, so sessions survive a restart. |
 | `migrate` | same as `app` | Runs once before `app` with `--migrate`: applies pending migrations and exits. |
 | `postgres` | `postgres:18` | The database, on the `postgres-data` volume, not published. |
 
@@ -119,7 +120,7 @@ docker compose exec -T postgres pg_restore -U buildmore -d buildmore --clean --i
 
 ### Backups
 
-Every night at 03:00 Tbilisi time (cron at 23:00 UTC), `deploy/backup.sh` on the VM saves the whole database with `pg_dump` (custom format, plan pictures included) to `~/BuildMore/backups/buildmore-<date>.dump`, with its SHA-256 next to it, checks that the copy reads back, and keeps the newest 14 (`BACKUP_KEEP`). CI copies the script, installs the cron line and makes one copy on every deploy; `backups/backup.log` shows each run.
+Every night at 03:00 Tbilisi time (cron at 23:00 UTC), `deploy/backup.sh` on the VM saves the whole database with `pg_dump` (custom format, plan pictures included) to `~/BuildMore/backups/buildmore-<date>.dump`, with its SHA-256 next to it, checks that the copy reads back, and keeps the newest 14 (`BACKUP_KEEP`). The documents' names and groups are in it, but not their files, which are on the `app-data` volume and are not backed up yet. CI copies the script, installs the cron line and makes one copy on every deploy; `backups/backup.log` shows each run.
 
 The copies leave the VM through `deploy/pull-backups.ps1` on the Windows computer: over SSH with the deploy key it fetches the copies it does not have yet, checks each SHA-256, keeps the newest 60 and logs each run to `pull.log`. They go to `OneDrive\Backups\BuildMore` (so OneDrive also holds them), or `~\Backups\BuildMore` without OneDrive. The copies hold buyers' names and phone numbers: keep them in a personal folder, never in the repository. Once, from the repository folder, to fetch every day at 12:00 (or as soon as the computer is on again):
 
@@ -172,7 +173,7 @@ One-time setup:
 - The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses with their payers, units, and buyers' names with their payments. Phone numbers are never sent. The tools only read.
 - The workbook has buyers' names and phone numbers. Everything in `data/` except its README is git-ignored; keep it that way.
 - **Sign-in:** every page and endpoint needs a Google account from `Auth:AllowedEmails`; only `/health`, the sign-in routes, the WhatsApp webhook and the privacy policy page `/privacy` are open. The history and the assistant record the signed-in name. There are no roles yet: everyone allowed can change everything.
-- The deployed database lives only on the VM, in a Docker volume. Secrets live only in user-secrets locally and in `.env` on the VM; CI never sees them.
+- The deployed database and the documents' files live only on the VM, in Docker volumes. Secrets live only in user-secrets locally and in `.env` on the VM; CI never sees them.
 - The database password in `appsettings.Development.json` and `docker-compose.yml` is for local development only.
 
 ## What is left out

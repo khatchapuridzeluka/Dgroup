@@ -9,6 +9,7 @@ import { Layout } from "./components/Layout";
 import { RequireSignIn } from "./components/RequireSignIn";
 import { ToastHost } from "./components/ToastHost";
 import { showToast } from "./components/toasts";
+import { DocumentsPage } from "./pages/DocumentsPage";
 import { ExcelPage } from "./pages/ExcelPage";
 import { ExpensesPage } from "./pages/ExpensesPage";
 import { HistoryPage } from "./pages/HistoryPage";
@@ -64,6 +65,7 @@ const router = createBrowserRouter([
       { path: "expenses", element: <ExpensesPage /> },
       { path: "units", element: <UnitsPage /> },
       { path: "sales", element: <SalesPage /> },
+      { path: "documents", element: <DocumentsPage /> },
       { path: "history", element: <HistoryPage /> },
       { path: "excel", element: <ExcelPage /> },
       { path: "settings", element: <SettingsPage /> },

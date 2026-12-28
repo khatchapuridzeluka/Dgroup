@@ -57,3 +57,15 @@ export const localIso = (moment: Date) =>
 export const today = () => localIso(new Date());
 
 export const monthEnd = (month: string) => localIso(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0));
+
+export function fileSize(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+
+  if (bytes < 1024 * 1024) {
+    return `${Math.round(bytes / 1024)} KB`;
+  }
+
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}

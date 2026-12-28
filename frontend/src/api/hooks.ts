@@ -6,6 +6,8 @@ import {
   type DealAccountingRequest,
   type DealRequest,
   type ActivityAction,
+  type DocumentGroup,
+  type DocumentRequest,
   type Expense,
   type ExpenseList,
   type ExpenseQuery,
@@ -13,6 +15,7 @@ import {
   type ImportPreview,
   type PaymentRequest,
   type Project,
+  type ProjectDocument,
   type ProjectRequest,
   type RecordType,
   type RepriceRequest,
@@ -233,6 +236,8 @@ export const useUpdatePayment = () =>
 
 /** Deletes one record of any type; each type has its own address. */
 const deletions: Record<Exclude<RecordType, "ExpenseCategory">, (id: string) => Promise<unknown>> = {
+  DocumentGroup: (id) => unwrap(api.DELETE("/document-groups/{id}", { params: { path: { id } } })),
+  Document: (id) => unwrap(api.DELETE("/documents/{id}", { params: { path: { id } } })),
   Project: (id) => unwrap(api.DELETE("/projects/{id}", { params: { path: { id } } })),
   Unit: (id) => unwrap(api.DELETE("/units/{id}", { params: { path: { id } } })),
   Deal: (id) => unwrap(api.DELETE("/deals/{id}", { params: { path: { id } } })),
@@ -263,6 +268,47 @@ export const useUploadPlan = () =>
 
 export const useDeletePlan = () =>
   useChange((unitId: string) => unwrap(api.DELETE("/units/{unitId}/plan", { params: { path: { unitId } } })), { quiet: true });
+
+export const useDocumentGroups = (projectId: string) =>
+  useQuery({
+    queryKey: projectKey(projectId, "documents", "groups"),
+    queryFn: (): Promise<DocumentGroup[]> =>
+      unwrap(api.GET("/projects/{projectId}/document-groups", { params: { path: { projectId } } })),
+  });
+
+export const useDocuments = (projectId: string, filter: { groupId?: string; unitId?: string; search?: string }, enabled = true) =>
+  useQuery({
+    queryKey: projectKey(projectId, "documents", "list", filter),
+    queryFn: (): Promise<ProjectDocument[]> =>
+      unwrap(api.GET("/projects/{projectId}/documents", { params: { path: { projectId }, query: filter } })),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+export const useAddDocumentGroup = (projectId: string) =>
+  useChange(
+    (name: string) => unwrap(api.POST("/projects/{projectId}/document-groups", { params: { path: { projectId } }, body: { name } })),
+    { quiet: true },
+  );
+
+export const useRenameDocumentGroup = () =>
+  useChange(
+    ({ id, name }: { id: string; name: string }) => unwrap(api.PUT("/document-groups/{id}", { params: { path: { id } }, body: { name } })),
+    { quiet: true },
+  );
+
+export const useUploadDocument = (projectId: string) =>
+  useChange(
+    ({ file, groupId, unitId }: { file: File; groupId: string; unitId?: string }) =>
+      upload<ProjectDocument>(`/projects/${projectId}/documents`, { file, groupId, ...(unitId ? { unitId } : {}) }),
+    { quiet: true },
+  );
+
+export const useUpdateDocument = () =>
+  useChange(
+    ({ id, body }: { id: string; body: DocumentRequest }) => unwrap(api.PUT("/documents/{id}", { params: { path: { id } }, body })),
+    { quiet: true },
+  );
 
 export const usePreviewImport = () =>
   useMutation({ mutationFn: (file: File) => upload<ImportPreview>("/import/preview", { file }), meta: { quiet: true } });

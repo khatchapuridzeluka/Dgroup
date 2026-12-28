@@ -52,6 +52,16 @@ The key figures first: what is sold, received and still to receive, what is spen
 - **Bank:** what of each sale went through the bank and what still has to, against the target in Settings.
 - **Utilities and VAT:** the fee each buyer pays and whether it is paid; the amounts the VAT is and is not paid on.
 
+## Documents
+
+- **Groups** are made, renamed and deleted by the people themselves ("ახალი ჯგუფი"), for example construction plans, contracts or permits. Deleting a group with documents asks first and says how many go with it; bringing the group back from the history brings them back too.
+- **Uploading:** several files at once, with the button or by dropping them on the list, up to 50 MB each. PDF, pictures (PNG, JPEG, WebP, GIF, HEIC), Word, Excel, PowerPoint, OpenDocument, RTF, CSV, text, DWG and DXF drawings, ZIP, RAR and 7z are kept; anything else, web pages and SVG included, is refused with the file's name, so no uploaded file can run as a page.
+- **Opening:** a press on the name opens PDFs, pictures and text in a new tab and downloads the rest under its own name; the arrow always downloads. The type comes from the extension, never from the browser, and files are sent with `nosniff`.
+- **Changing:** the name, the group and, optionally, the unit. A linked document also shows in the unit's details.
+- **Search** by words of the name finds documents in every group.
+- **Deleting** happens at once and the message offers to undo it; history records every upload, change and deletion with the group's and unit's names.
+- **Storage:** the names, groups and links are in the database; the files are kept on the server's disk (`Documents:Folder`, `/data/documents` on the VM, `data/documents` locally), each under its document's ID. They are not in the nightly database backup.
+
 ## History
 
 Every change with who, when, the old and the new value, filtered by kind and action. Deleted records have a button that brings them back; it is refused when the place is taken, for example when the unit has a new buyer.

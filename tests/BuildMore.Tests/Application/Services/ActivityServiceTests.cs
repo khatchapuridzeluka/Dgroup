@@ -3,6 +3,7 @@ using BuildMore.Application.Exceptions;
 using BuildMore.Application.Services;
 using BuildMore.Domain.Activity;
 using BuildMore.Domain.Common;
+using BuildMore.Domain.Documents;
 using BuildMore.Domain.Sales;
 using BuildMore.Tests.Application.Fakes;
 
@@ -17,7 +18,7 @@ public class ActivityServiceTests
     public ActivityServiceTests()
     {
         _service = new ActivityService(_activity, new FakeRecordStore(_data), new FakeUnitStore(_data), new FakeDealStore(_data),
-            new FakeExpenseCategoryStore(_data));
+            new FakeExpenseCategoryStore(_data), new FakeDocumentGroupStore(_data));
     }
 
     [Fact]
@@ -29,6 +30,18 @@ public class ActivityServiceTests
         await RestoreAsync(expense);
 
         Assert.False(expense.IsDeleted);
+    }
+
+    [Fact]
+    public async Task Restore_RefusesADocument_WhileItsGroupIsDeleted()
+    {
+        var group = _data.AddDocumentGroup("კონტრაქტები");
+        var document = new Document(Guid.CreateVersion7(), _data.Project.Id, group.Id, "ხელშეკრულება.pdf", "application/pdf", 10, null);
+        _data.Documents.Add(document);
+        document.Delete();
+        group.Delete();
+
+        await RefusedAsync(document, ErrorCode.ParentDeleted);
     }
 
     [Fact]

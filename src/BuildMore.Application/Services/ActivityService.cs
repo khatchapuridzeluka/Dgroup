@@ -4,6 +4,7 @@ using BuildMore.Application.Interfaces;
 using BuildMore.Application.Interfaces.Services;
 using BuildMore.Domain.Activity;
 using BuildMore.Domain.Common;
+using BuildMore.Domain.Documents;
 using BuildMore.Domain.Expenses;
 using BuildMore.Domain.Sales;
 
@@ -18,15 +19,18 @@ public class ActivityService : IActivityService
     private readonly IUnitStore _units;
     private readonly IDealStore _deals;
     private readonly IExpenseCategoryStore _categories;
+    private readonly IDocumentGroupStore _documentGroups;
 
     public ActivityService(
-        IActivityStore activity, IRecordStore records, IUnitStore units, IDealStore deals, IExpenseCategoryStore categories)
+        IActivityStore activity, IRecordStore records, IUnitStore units, IDealStore deals, IExpenseCategoryStore categories,
+        IDocumentGroupStore documentGroups)
     {
         _activity = activity;
         _records = records;
         _units = units;
         _deals = deals;
         _categories = categories;
+        _documentGroups = documentGroups;
     }
 
     public async Task<ActivityListResponse> GetAsync(
@@ -99,6 +103,9 @@ public class ActivityService : IActivityService
 
             case Payment payment when await _deals.FindAsync(payment.DealId, cancellationToken) is null:
                 throw new InvalidRequestException(ErrorCode.ParentDeleted, "The payment's deal is deleted; bring it back first.");
+
+            case Document document when await _documentGroups.FindAsync(document.GroupId, cancellationToken) is null:
+                throw new InvalidRequestException(ErrorCode.ParentDeleted, "The document's group is deleted; bring it back first.");
 
             case Expense expense when await _categories.FindAsync(expense.CategoryId, cancellationToken) is null:
                 expense.MoveToCategory((await _categories.GetAllAsync(expense.ProjectId, cancellationToken))[^1].Id);

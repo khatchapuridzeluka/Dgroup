@@ -6,14 +6,16 @@ import * as format from "../format";
 import { useText } from "../text";
 import { useCreate } from "./CreateDialog";
 import { DealDetails } from "./DealDetails";
-import { unitLabel } from "./project";
+import { unitLabel, useProjectId } from "./project";
 import { useRemove } from "./remove";
 import { StatusLozenge } from "./StatusLozenge";
 import { Button, Drawer, IconButton, Modal } from "./ui";
 import { UnitForm } from "./UnitForm";
+import { UnitDocuments } from "./UnitDocuments";
 import { UnitPlan } from "./UnitPlan";
 
 export function UnitDrawer({ unit, deal, onClose }: { unit: Unit; deal: Deal | undefined; onClose: () => void }) {
+  const projectId = useProjectId();
   const t = useText();
   const create = useCreate();
   const remove = useRemove();
@@ -59,6 +61,7 @@ export function UnitDrawer({ unit, deal, onClose }: { unit: Unit; deal: Deal | u
       </div>
       {unit.note && <p className="mt-3 whitespace-pre-line rounded bg-sunken px-3 py-2 text-[13px] text-subtle">{unit.note}</p>}
       {unit.type !== "Parking" && <UnitPlan unit={unit} />}
+      <UnitDocuments projectId={projectId} unit={unit} />
       <div className="my-5 border-t border-line" />
       {deal === undefined ? (
         <Button variant="primary" className="w-full" onClick={() => create({ kind: "deal", unitId: unit.id })}>

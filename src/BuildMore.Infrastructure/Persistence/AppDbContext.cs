@@ -1,6 +1,7 @@
 using BuildMore.Domain.Activity;
 using BuildMore.Domain.Chat;
 using BuildMore.Domain.Common;
+using BuildMore.Domain.Documents;
 using BuildMore.Domain.Expenses;
 using BuildMore.Domain.Projects;
 using BuildMore.Domain.Sales;
@@ -17,6 +18,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<ExpenseCategory> ExpenseCategories => Set<ExpenseCategory>();
+    public DbSet<DocumentGroup> DocumentGroups => Set<DocumentGroup>();
+    public DbSet<Document> Documents => Set<Document>();
     public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
     public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
     public DbSet<ModelCall> ModelCalls => Set<ModelCall>();
@@ -34,6 +37,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         HideDeleted<Payment>(modelBuilder);
         HideDeleted<Expense>(modelBuilder);
         HideDeleted<ExpenseCategory>(modelBuilder);
+        HideDeleted<DocumentGroup>(modelBuilder);
+        HideDeleted<Document>(modelBuilder);
     }
 
     private static void HideDeleted<TRecord>(ModelBuilder modelBuilder)

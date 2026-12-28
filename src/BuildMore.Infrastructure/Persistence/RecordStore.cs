@@ -24,6 +24,8 @@ public class RecordStore(AppDbContext db) : IRecordStore
             RecordType.Payment => DeletedAsync(db.Payments.Include(p => p.Deal), ids, cancellationToken),
             RecordType.Expense => DeletedAsync(db.Expenses, ids, cancellationToken),
             RecordType.ExpenseCategory => DeletedAsync(db.ExpenseCategories, ids, cancellationToken),
+            RecordType.DocumentGroup => DeletedAsync(db.DocumentGroups, ids, cancellationToken),
+            RecordType.Document => DeletedAsync(db.Documents, ids, cancellationToken),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown record type."),
         };
     }

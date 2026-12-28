@@ -34,6 +34,8 @@ const errors: Record<ErrorCode, string> = {
   FileMissing: "აირჩიე ფაილი.",
   FileUnreadable: "ფაილი ვერ იკითხება. საჭიროა ექსელის ფაილი (.xlsx).",
   PictureUnreadable: "ფაილი სურათად ვერ იკითხება. საჭიროა PNG, JPEG ან WebP.",
+  FileTypeNotAllowed: "ასეთი ფაილი არ ინახება. შეიძლება PDF, სურათები, Word, Excel, PowerPoint, DWG, ZIP და მსგავსი.",
+  FileTooLarge: "ფაილი 50 MB-ზე დიდია.",
   WorkbookUnknown: "ამ ფაილში ვერ მოიძებნა ხარჯების ან გაყიდვების ფურცელი.",
   ParentDeleted: "ჯერ ის დააბრუნე, რასაც ეს ჩანაწერი ეკუთვნის.",
   QuestionRequired: "ჩაწერე კითხვა.",
@@ -66,6 +68,8 @@ const recordType: Record<RecordType, string> = {
   Payment: "გადახდა",
   Expense: "ხარჯი",
   ExpenseCategory: "კატეგორია",
+  DocumentGroup: "დოკუმენტების ჯგუფი",
+  Document: "დოკუმენტი",
 };
 
 const checkKind: Record<ImportCheckKind, string> = {
@@ -134,6 +138,8 @@ const field: Record<string, string> = {
   Floor: "სართული",
   Area: "ფართი",
   PlanAt: "გეგმა",
+  GroupId: "ჯგუფი",
+  UnitId: "ბინა ან ფართი",
   Price: "ფასი",
   Kind: "სახე",
   BuyerName: "მყიდველი",
@@ -189,6 +195,7 @@ export const ka = {
     history: "ისტორია",
     excel: "ექსელი",
     settings: "პარამეტრები",
+    documents: "დოკუმენტები",
   },
 
   common: {
@@ -620,6 +627,44 @@ export const ka = {
     emptyText: "აირჩიე თავისუფალი ბინა და ჩაწერე მყიდველი.",
     nothingFits: "ასეთი მყიდველი არ არის",
     addDeal: "გაყიდვის დამატება",
+  },
+
+  documents: {
+    title: "დოკუმენტები",
+    groups: "ჯგუფები",
+    newGroup: "ახალი ჯგუფი",
+    groupName: "ჯგუფის სახელი",
+    groupNameHint: "მაგალითად: სამშენებლო გეგმები, ხელშეკრულებები, ნებართვები",
+    renameGroup: "ჯგუფის სახელის შეცვლა",
+    deleteGroup: "ჯგუფის წაშლა",
+    deleteGroupText: (name: string, count: number) =>
+      count === 0
+        ? `ჯგუფი „${name}“ წაიშლება. ისტორიიდან შეგიძლია დააბრუნო.`
+        : `ჯგუფი „${name}“ და მისი ${count} დოკუმენტი წაიშლება. ისტორიიდან ჯგუფის დაბრუნება მათაც დააბრუნებს.`,
+    noGroups: "ჯერ ჯგუფი არ არის",
+    noGroupsText: "შექმენი ჯგუფი, მაგალითად „სამშენებლო გეგმები“, და ატვირთე მასში ფაილები.",
+    empty: "ამ ჯგუფში ჯერ ფაილი არ არის",
+    emptyText: "ატვირთე ღილაკით ან ჩააგდე ფაილები აქ.",
+    notFound: "ასეთი დოკუმენტი არ მოიძებნა",
+    upload: "ფაილების ატვირთვა",
+    uploading: (done: number, total: number) => `იტვირთება ${done} / ${total}`,
+    uploaded: (count: number) => (count === 1 ? "ფაილი აიტვირთა" : `აიტვირთა ${count} ფაილი`),
+    uploadFailed: (name: string, reason: string) => `${name}: ${reason}`,
+    dropHere: "ჩააგდე ფაილები აქ",
+    kinds: "PDF, სურათები, Word, Excel, PowerPoint, DWG, ZIP და სხვა, თითო 50 MB-მდე",
+    search: "ძებნა სახელით",
+    name: "დასახელება",
+    group: "ჯგუფი",
+    unit: "ბინა ან ფართი",
+    noUnit: "არცერთი",
+    unitHint: "არ არის აუცილებელი. მიბმული დოკუმენტი ბინის დეტალებშიც ჩანს.",
+    size: "ზომა",
+    open: "გახსნა",
+    download: "ჩამოტვირთვა",
+    edit: "დოკუმენტის შეცვლა",
+    count: (count: number) => `${count} დოკუმენტი`,
+    ofUnit: "დოკუმენტები",
+    allDocuments: "ყველა დოკუმენტი",
   },
 
   history: {

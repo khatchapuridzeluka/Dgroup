@@ -686,6 +686,393 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectId}/document-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the project's document groups in the order they were made, with how many documents each has. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Groups retrieved successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentGroupResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds a document group after the existing ones. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DocumentGroupRequest"];
+                    "text/json": components["schemas"]["DocumentGroupRequest"];
+                    "application/*+json": components["schemas"]["DocumentGroupRequest"];
+                };
+            };
+            responses: {
+                /** @description Group added */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentGroupResponse"];
+                    };
+                };
+                /** @description The name is empty, too long or already used */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No project with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/document-groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Renames a document group. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DocumentGroupRequest"];
+                    "text/json": components["schemas"]["DocumentGroupRequest"];
+                    "application/*+json": components["schemas"]["DocumentGroupRequest"];
+                };
+            };
+            responses: {
+                /** @description Group renamed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentGroupResponse"];
+                    };
+                };
+                /** @description The name is empty, too long or already used */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No group with this ID, or it is deleted */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Deletes a document group together with its documents; bringing it back from the history brings them back too. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Group deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No group with this ID, or it is already deleted */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns the project's documents, newest first, optionally of one group or one unit, or matching words in their name. */
+        get: {
+            parameters: {
+                query?: {
+                    groupId?: string;
+                    unitId?: string;
+                    search?: string;
+                };
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Documents retrieved successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Uploads one file into a group, optionally for a unit; at most 50 MB, and only kinds of files the app keeps. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file?: string;
+                        /** Format: uuid */
+                        groupId?: string;
+                        /** Format: uuid */
+                        unitId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Document saved */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentResponse"];
+                    };
+                };
+                /** @description No file, a file too large, or a kind of file that is not kept */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No project, group or unit with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a document's name, its group, or the unit it belongs to. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DocumentRequest"];
+                    "text/json": components["schemas"]["DocumentRequest"];
+                    "application/*+json": components["schemas"]["DocumentRequest"];
+                };
+            };
+            responses: {
+                /** @description Document updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentResponse"];
+                    };
+                };
+                /** @description The name is empty or too long */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No document, group or unit with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Deletes a document; it can be brought back from the history, its file stays kept. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Document deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No document with this ID, or it is already deleted */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns a document's file: PDFs, pictures and plain text open in the browser, other files and any with download are downloaded. */
+        get: {
+            parameters: {
+                query?: {
+                    download?: boolean;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                        "application/json": string;
+                    };
+                };
+                /** @description No document with this ID, or its file is missing */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/exchange-rates/latest": {
         parameters: {
             query?: never;
@@ -2821,12 +3208,49 @@ export interface components {
             /** Format: double */
             vatPending: number;
         };
+        DocumentGroupRequest: {
+            name: string;
+        };
+        DocumentGroupResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            documentCount: number;
+        };
+        DocumentRequest: {
+            name: string;
+            /** Format: uuid */
+            groupId: string;
+            /** Format: uuid */
+            unitId?: string | null;
+        };
+        DocumentResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            groupId: string;
+            name: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            size: number;
+            /** @description True for PDFs, pictures and plain text, which open in the browser; other files are downloaded. */
+            opensInBrowser: boolean;
+            /** Format: uuid */
+            unitId?: string | null;
+            /** @description The unit's label, for example "ბინა N8", when the document belongs to a unit. */
+            unitTitle?: string | null;
+            /** Format: date-time */
+            uploadedAt: string;
+            uploadedBy: string;
+        };
         /**
          * @description Why a request was refused. It is returned as "code" in the problem details, and the frontend shows its own Georgian or
          *     English text for it.
          * @enum {string}
          */
-        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "PictureUnreadable" | "ParentDeleted" | "QuestionRequired" | "ChatNotConfigured" | "ChatKeyRejected" | "ChatLimitReached" | "ChatBusy" | "ChatUnavailable";
+        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "PictureUnreadable" | "FileTypeNotAllowed" | "FileTooLarge" | "ParentDeleted" | "QuestionRequired" | "ChatNotConfigured" | "ChatKeyRejected" | "ChatLimitReached" | "ChatBusy" | "ChatUnavailable";
         /** @description The newest official rate; both are null until the first one was received. */
         ExchangeRateResponse: {
             /** Format: date */
@@ -3191,7 +3615,7 @@ export interface components {
             amount: number;
         };
         /** @enum {string} */
-        RecordType: "Project" | "Unit" | "Deal" | "Payment" | "Expense" | "ExpenseCategory";
+        RecordType: "Project" | "Unit" | "Deal" | "Payment" | "Expense" | "ExpenseCategory" | "DocumentGroup" | "Document";
         /** @description Sets the list price of the free units from a price per square metre; sold units never change. */
         RepriceRequest: {
             type: components["schemas"]["UnitType"];

@@ -2,6 +2,7 @@ using BuildMore.Application.Interfaces;
 using BuildMore.Application.Models;
 using BuildMore.Domain.Activity;
 using BuildMore.Domain.Common;
+using BuildMore.Domain.Documents;
 using BuildMore.Domain.Expenses;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -60,14 +61,14 @@ public class ActivityInterceptor(ICurrentUser currentUser, IChangeNotifier notif
 
         var at = timeProvider.GetUtcNow();
         var by = currentUser.Name;
-        var categoryNames = await CategoryNamesAsync(db, records, cancellationToken);
+        var names = await NamesAsync(db, records, cancellationToken);
         var entries = new List<ActivityEntry>();
         foreach (var record in records)
         {
             if (!db.IsImporting)
             {
                 entries.Add(new ActivityEntry(Guid.CreateVersion7(at), record.Entity.ProjectId, at, by, ActionOf(record),
-                    record.Entity.RecordType, record.Entity.Id, record.Entity.Title, ChangesOf(record, categoryNames)));
+                    record.Entity.RecordType, record.Entity.Id, record.Entity.Title, ChangesOf(record, names)));
             }
 
             record.Entity.Stamp(at, by);
@@ -106,7 +107,7 @@ public class ActivityInterceptor(ICurrentUser currentUser, IChangeNotifier notif
         return ActivityAction.Updated;
     }
 
-    private static List<FieldChange> ChangesOf(EntityEntry<TrackedRecord> record, IReadOnlyDictionary<Guid, string> categoryNames)
+    private static List<FieldChange> ChangesOf(EntityEntry<TrackedRecord> record, IReadOnlyDictionary<Guid, string> names)
     {
         if (record.State != EntityState.Modified)
         {
@@ -118,32 +119,59 @@ public class ActivityInterceptor(ICurrentUser currentUser, IChangeNotifier notif
             .Select(p => new FieldChange
             {
                 Field = p.Metadata.Name,
-                Old = FieldText.Of(p.OriginalValue, categoryNames),
-                New = FieldText.Of(p.CurrentValue, categoryNames),
+                Old = FieldText.Of(p.OriginalValue, names),
+                New = FieldText.Of(p.CurrentValue, names),
             })
             .Where(c => c.Old != c.New)
             .ToList();
     }
 
-    private static async Task<IReadOnlyDictionary<Guid, string>> CategoryNamesAsync(
+    private static async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(
         AppDbContext db, IReadOnlyList<EntityEntry<TrackedRecord>> records, CancellationToken cancellationToken)
     {
-        var ids = records
-            .Where(r => r.State == EntityState.Modified && r.Entity.RecordType == RecordType.Expense)
-            .Select(r => r.Property(nameof(Expense.CategoryId)))
-            .Where(p => p.IsModified)
-            .SelectMany(p => new[] { (Guid)p.OriginalValue!, (Guid)p.CurrentValue! })
-            .Distinct()
-            .ToList();
-        if (ids.Count == 0)
+        var categories = ChangedIds(records, RecordType.Expense, nameof(Expense.CategoryId));
+        var groups = ChangedIds(records, RecordType.Document, nameof(Document.GroupId));
+        var units = ChangedIds(records, RecordType.Document, nameof(Document.UnitId));
+        var names = new Dictionary<Guid, string>();
+        if (categories.Count > 0)
         {
-            return new Dictionary<Guid, string>();
+            foreach (var category in await db.ExpenseCategories.IgnoreQueryFilters().AsNoTracking()
+                .Where(c => categories.Contains(c.Id)).ToListAsync(cancellationToken))
+            {
+                names[category.Id] = category.Name;
+            }
         }
 
-        return await db.ExpenseCategories
-            .IgnoreQueryFilters()
-            .AsNoTracking()
-            .Where(c => ids.Contains(c.Id))
-            .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+        if (groups.Count > 0)
+        {
+            foreach (var group in await db.DocumentGroups.IgnoreQueryFilters().AsNoTracking()
+                .Where(g => groups.Contains(g.Id)).ToListAsync(cancellationToken))
+            {
+                names[group.Id] = group.Name;
+            }
+        }
+
+        if (units.Count > 0)
+        {
+            foreach (var unit in await db.Units.IgnoreQueryFilters().AsNoTracking()
+                .Where(u => units.Contains(u.Id)).ToListAsync(cancellationToken))
+            {
+                names[unit.Id] = unit.Title;
+            }
+        }
+
+        return names;
+    }
+
+    private static List<Guid> ChangedIds(IReadOnlyList<EntityEntry<TrackedRecord>> records, RecordType type, string property)
+    {
+        return records
+            .Where(r => r.State == EntityState.Modified && r.Entity.RecordType == type)
+            .Select(r => r.Property(property))
+            .Where(p => p.IsModified)
+            .SelectMany(p => new[] { p.OriginalValue as Guid?, p.CurrentValue as Guid? })
+            .OfType<Guid>()
+            .Distinct()
+            .ToList();
     }
 }

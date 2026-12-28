@@ -48,6 +48,20 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 | `PUT` | `/expense-categories/{id}` | Changes a category's name, colour or kind; its expenses follow. |
 | `DELETE` | `/expense-categories/{id}` | Deletes a category and moves its expenses to another one. |
 
+## Documents
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/projects/{projectId}/document-groups` | Returns the project's document groups in the order they were made, with how many documents each has. |
+| `POST` | `/projects/{projectId}/document-groups` | Adds a document group after the existing ones. |
+| `PUT` | `/document-groups/{id}` | Renames a document group. |
+| `DELETE` | `/document-groups/{id}` | Deletes a document group together with its documents; bringing it back from the history brings them back too. |
+| `GET` | `/projects/{projectId}/documents` | Returns the project's documents, newest first, optionally of one group or one unit, or matching words in their name. |
+| `POST` | `/projects/{projectId}/documents` | Uploads one file into a group, optionally for a unit; at most 50 MB, and only kinds of files the app keeps. |
+| `PUT` | `/documents/{id}` | Changes a document's name, its group, or the unit it belongs to. |
+| `DELETE` | `/documents/{id}` | Deletes a document; it can be brought back from the history, its file stays kept. |
+| `GET` | `/documents/{id}/file` | Returns a document's file: PDFs, pictures and plain text open in the browser, other files and any with download are downloaded. |
+
 ## Units
 
 | Method | Path | What it does |

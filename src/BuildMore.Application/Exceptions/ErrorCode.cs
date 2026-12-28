@@ -28,6 +28,8 @@ public enum ErrorCode
     FileUnreadable,
     WorkbookUnknown,
     PictureUnreadable,
+    FileTypeNotAllowed,
+    FileTooLarge,
     ParentDeleted,
     QuestionRequired,
     ChatNotConfigured,

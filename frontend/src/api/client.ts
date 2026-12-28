@@ -26,6 +26,11 @@ export type Unit = Schemas["UnitResponse"];
 /** The address of a unit's plan picture; the upload time in it makes the browser load a new one when the plan changes. */
 export const planUrl = (unit: Unit, original = false) =>
   `/api/units/${unit.id}/plan?${original ? "original=true&" : ""}v=${encodeURIComponent(unit.planAt ?? "")}`;
+export type DocumentGroup = Schemas["DocumentGroupResponse"];
+export type ProjectDocument = Schemas["DocumentResponse"];
+export type DocumentRequest = Schemas["DocumentRequest"];
+export const documentUrl = (document: ProjectDocument, download = false) =>
+  `/api/documents/${document.id}/file${download ? "?download=true" : ""}`;
 export type UnitGroup = Schemas["UnitGroup"];
 export type UnitRequest = Schemas["UnitRequest"];
 export type UnitType = Schemas["UnitType"];

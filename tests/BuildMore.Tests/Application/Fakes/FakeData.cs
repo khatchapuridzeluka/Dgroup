@@ -1,4 +1,5 @@
 using BuildMore.Domain.Common;
+using BuildMore.Domain.Documents;
 using BuildMore.Domain.Expenses;
 using BuildMore.Domain.Projects;
 using BuildMore.Domain.Sales;
@@ -34,6 +35,8 @@ public class FakeData
     public List<Deal> Deals { get; } = [];
     public List<Payment> Payments { get; } = [];
     public List<ExchangeRate> Rates { get; } = [];
+    public List<DocumentGroup> DocumentGroups { get; } = [];
+    public List<Document> Documents { get; } = [];
     public int Saves { get; set; }
 
     public ExpenseCategory AddCategory(string name, string? key = null, CategoryKind kind = CategoryKind.Cost)
@@ -86,9 +89,16 @@ public class FakeData
         Set(payment, nameof(Payment.Deal), deal);
     }
 
+    public DocumentGroup AddDocumentGroup(string name)
+    {
+        var group = new DocumentGroup(Guid.CreateVersion7(), Project.Id, DocumentGroups.Count + 1, name);
+        DocumentGroups.Add(group);
+        return group;
+    }
+
     public IEnumerable<TrackedRecord> All()
     {
-        return [.. Projects, .. Categories, .. Expenses, .. Units, .. Deals, .. Payments];
+        return [.. Projects, .. Categories, .. Expenses, .. Units, .. Deals, .. Payments, .. DocumentGroups, .. Documents];
     }
 
     private static void Set(object record, string property, object value)

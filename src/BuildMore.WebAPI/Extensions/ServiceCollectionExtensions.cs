@@ -7,6 +7,7 @@ using BuildMore.Application.Interfaces.Services;
 using BuildMore.Application.Services;
 using BuildMore.Application.Tools;
 using BuildMore.Application.WhatsApp;
+using BuildMore.Infrastructure.Documents;
 using BuildMore.Infrastructure.Excel;
 using BuildMore.Infrastructure.ExchangeRates;
 using BuildMore.Infrastructure.LanguageModel;
@@ -159,6 +160,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExpenseCategoryStore, ExpenseCategoryStore>();
         services.AddScoped<IUnitStore, UnitStore>();
         services.AddScoped<IUnitPlanStore, UnitPlanStore>();
+        services.AddScoped<IDocumentGroupStore, DocumentGroupStore>();
+        services.AddScoped<IDocumentStore, DocumentStore>();
+        services.Configure<DocumentFilesOptions>(configuration.GetSection(DocumentFilesOptions.SectionName));
+        services.AddSingleton<IDocumentFiles>(sp => new DiskDocumentFiles(
+            sp.GetRequiredService<IOptions<DocumentFilesOptions>>(), sp.GetRequiredService<IHostEnvironment>().ContentRootPath));
         services.AddScoped<IDealStore, DealStore>();
         services.AddScoped<IActivityStore, ActivityStore>();
         services.AddScoped<IRecordStore, RecordStore>();
@@ -290,6 +296,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExpenseCategoryService, ExpenseCategoryService>();
         services.AddScoped<IUnitService, UnitService>();
         services.AddScoped<IUnitPlanService, UnitPlanService>();
+        services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IDealService, DealService>();
         services.AddScoped<IActivityService, ActivityService>();
         services.AddScoped<IImportService, ImportService>();
