@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import type { Currency } from "../api/client";
 import * as format from "../format";
 import { parseAmount, parseDate } from "../parse";
-import { DateInput, Suggest } from "./inputs";
+import { CategoryInput, DateInput, Suggest } from "./inputs";
 
 type Direction = "up" | "down" | "left" | "right";
 
@@ -202,6 +202,67 @@ function TextEditor({
       }}
       options={options}
       text={(option) => option}
+      {...keys}
+    />
+  );
+}
+
+/** A category typed in the cell: the list shows them all and narrows with typing; a new name becomes a new category. */
+export function CategoryCell({
+  value,
+  label,
+  categories,
+  onSave,
+  children,
+}: {
+  value: string;
+  label: string;
+  categories: readonly { name: string; color: string }[];
+  onSave: (name: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <EditableCell label={label} show={children}>
+      {(typed, close) => <CategoryEditor typed={typed} value={value} label={label} categories={categories} onSave={onSave} close={close} />}
+    </EditableCell>
+  );
+}
+
+function CategoryEditor({
+  typed,
+  value,
+  label,
+  categories,
+  onSave,
+  close,
+}: {
+  typed: string | null;
+  value: string;
+  label: string;
+  categories: readonly { name: string; color: string }[];
+  onSave: (name: string) => void;
+  close: Close;
+}) {
+  const [text, setText] = useState(typed ?? value);
+  const latest = useRef(text);
+  const keys = useFinish(() => {
+    const next = latest.current.trim();
+    if (next !== "" && next !== value) {
+      onSave(next);
+    }
+  }, close);
+  return (
+    <CategoryInput
+      bare
+      autoFocus
+      aria-label={label}
+      maxLength={60}
+      value={text}
+      onChange={(next) => {
+        latest.current = next;
+        setText(next);
+      }}
+      categories={categories}
       {...keys}
     />
   );

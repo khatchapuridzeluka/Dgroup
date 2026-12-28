@@ -29,7 +29,6 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 |---|---|---|
 | `GET` | `/projects/{projectId}/expenses` | Returns one page of the project's expenses, filtered and sorted, with the totals of everything that matches. |
 | `GET` | `/projects/{projectId}/expenses/summary` | Returns what the matching expenses add up to per month, category, supplier, name and kind, with the largest ones; takes the same filters as the list. |
-| `GET` | `/projects/{projectId}/expenses/category-guess?name=&supplier=` | Returns the category a new expense with this name would get: the one the name had last, or the one its words point to, or სხვა. |
 | `GET` | `/projects/{projectId}/expenses/suggestions` | Returns the names, suppliers and payers used before, most used first, with the category each name was last saved with. |
 | `POST` | `/projects/{projectId}/expenses` | Adds one expense. |
 | `POST` | `/projects/{projectId}/expenses/paste` | Reads rows copied from the workbook as expenses and marks the ones that look like money from a buyer; saves nothing. |

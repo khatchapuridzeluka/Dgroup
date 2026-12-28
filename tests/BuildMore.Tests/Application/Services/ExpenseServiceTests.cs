@@ -2,6 +2,7 @@ using BuildMore.Application.Contracts;
 using BuildMore.Application.Exceptions;
 using BuildMore.Application.Services;
 using BuildMore.Domain.Common;
+using BuildMore.Domain.Expenses;
 using BuildMore.Domain.Sales;
 using BuildMore.Tests.Application.Fakes;
 
@@ -53,27 +54,54 @@ public class ExpenseServiceTests
     }
 
     [Fact]
-    public async Task GuessCategory_TakesTheNamesLastCategory_ThenItsWords_ThenOther()
-    {
-        _data.AddExpense("ბეტონი", 250, category: _data.Wages);
-        var token = TestContext.Current.CancellationToken;
-
-        var used = await _service.GuessCategoryAsync(ProjectId, " ბეტონი ", null, token);
-        var words = await _service.GuessCategoryAsync(ProjectId, "ფანერა 15 ფურცელი", null, token);
-        var nothing = await _service.GuessCategoryAsync(ProjectId, null, null, token);
-
-        Assert.Equal(_data.Wages.Id, used.CategoryId);
-        Assert.Equal(_data.Formwork.Id, words.CategoryId);
-        Assert.Equal(_data.Other.Id, nothing.CategoryId);
-    }
-
-    [Fact]
-    public async Task Add_WithoutACategory_GuessesItFromTheName()
+    public async Task Add_WithoutACategory_GetsOther_NotAGuessFromTheWords()
     {
         var added = await _service.AddAsync(ProjectId, Request("ფანერა", 1_500), TestContext.Current.CancellationToken);
 
-        Assert.Equal(_data.Formwork.Id, added.CategoryId);
+        Assert.Equal(_data.Other.Id, added.CategoryId);
         Assert.Equal(1, _data.Saves);
+    }
+
+    [Fact]
+    public async Task Add_WithATypedCategory_UsesTheOneOfThatName_OrMakesIt()
+    {
+        var token = TestContext.Current.CancellationToken;
+
+        var existing = await _service.AddAsync(ProjectId, Request("ფანერა", 100) with { CategoryName = "  ყალიბი " }, token);
+        var made = await _service.AddAsync(ProjectId, Request("ბეტონი M300", 100) with { CategoryName = "ბეტონი" }, token);
+        var again = await _service.AddAsync(ProjectId, Request("ბეტონი M350", 100) with { CategoryName = "ბეტონი", CategoryId = _data.Wages.Id }, token);
+
+        Assert.Equal(_data.Formwork.Id, existing.CategoryId);
+        var concrete = Assert.Single(_data.Categories, c => c.Name == "ბეტონი");
+        Assert.Equal((concrete.Id, concrete.Id), (made.CategoryId, again.CategoryId));
+        Assert.Equal((CategoryKind.Cost, (string?)null), (concrete.Kind, concrete.Key));
+        Assert.Equal(_data.Categories.Max(c => c.Position), concrete.Position);
+    }
+
+    [Fact]
+    public async Task AddMany_InAProjectWithoutCategories_MakesOtherOnce_AndEachTypedNameOnce()
+    {
+        _data.Categories.Clear();
+        var token = TestContext.Current.CancellationToken;
+
+        await _service.AddManyAsync(ProjectId, new AddExpensesRequest
+        {
+            Expenses = [Request("a", 1), Request("b", 2), Request("c", 3) with { CategoryName = "ქვიშა" }, Request("d", 4) with { CategoryName = "ქვიშა" }],
+        }, token);
+
+        Assert.Equal(["სხვა", "ქვიშა"], _data.Categories.Select(c => c.Name));
+        Assert.Equal(DefaultCategories.Other, _data.Categories[0].Key);
+        Assert.Equal([2, 2], _data.Expenses.GroupBy(e => e.CategoryId).Select(g => g.Count()));
+    }
+
+    [Fact]
+    public async Task Update_WithATypedCategory_MovesTheExpenseThere()
+    {
+        var expense = _data.AddExpense("ფანერა", 100, category: _data.Formwork);
+
+        var updated = await _service.UpdateAsync(expense.Id, Request("ფანერა", 100) with { CategoryName = "ხელფასი" }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(_data.Wages.Id, updated.CategoryId);
     }
 
     [Fact]
@@ -220,17 +248,18 @@ public class ExpenseServiceTests
     }
 
     [Fact]
-    public async Task Paste_ReadsTheRows_WithCategories_AndMarksMoneyFromBuyers()
+    public async Task Paste_ReadsTheRows_WithTheCategoriesTheirNamesHad_AndMarksMoneyFromBuyers()
     {
         _data.AddDeal(_data.AddUnit(37), "ნოდარ დანელია", 39_700);
+        _data.AddExpense("ფანერა", 50, category: _data.Formwork, date: new DateOnly(2026, 11, 1));
         var text = "07.12.2026\t\tფანერა\t10 ფურცელი\t1,000.00\n\t\tდანელიამ\t\t\t\t1000\n\t\tხელფასი\tდღიური მუშა\t140";
 
         var paste = await _service.ReadPasteAsync(ProjectId, new PasteExpensesRequest { Text = text }, TestContext.Current.CancellationToken);
 
         Assert.Equal([false, true, false], paste.Rows.Select(r => r.LooksLikePayment));
-        Assert.Equal([_data.Formwork.Id, _data.Wages.Id], paste.Rows.Where(r => !r.LooksLikePayment).Select(r => r.Expense.CategoryId!.Value));
+        Assert.Equal([_data.Formwork.Id, null], paste.Rows.Where(r => !r.LooksLikePayment).Select(r => r.Expense.CategoryId));
         Assert.Equal(1_140, paste.Total.Gel);
-        Assert.Empty(_data.Expenses);
+        Assert.Single(_data.Expenses);
     }
 
     private static ExpenseRequest Request(string name, decimal amount)

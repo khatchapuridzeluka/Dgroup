@@ -6,7 +6,7 @@ import { useChangedIds } from "../api/live";
 import * as format from "../format";
 import { useText } from "../text";
 import { categoryColor } from "../theme";
-import { AmountCell, DateCell, SelectCell, TextCell } from "./cells";
+import { AmountCell, CategoryCell, DateCell, TextCell } from "./cells";
 import { ExpenseQuickAdd } from "./ExpenseQuickAdd";
 import type { ExpenseFilterState } from "./expenseFilters";
 import { PhoneList, PhoneRow } from "./PhoneList";
@@ -205,17 +205,17 @@ const Row = memo(
           />
         </td>
         <td>
-          <SelectCell
+          <CategoryCell
             label={t.expenses.category}
-            value={expense.categoryId}
-            options={categories.map((option) => ({ value: option.id, label: option.name }))}
-            onSave={(categoryId) => onChange({ categoryId })}
+            value={category?.name ?? ""}
+            categories={categories}
+            onSave={(categoryName) => onChange({ categoryName })}
           >
             <span className="flex items-center gap-1.5" title={category?.name}>
               <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: categoryColor(category?.color) }} aria-hidden />
               <span className="truncate text-subtle">{category?.name}</span>
             </span>
-          </SelectCell>
+          </CategoryCell>
         </td>
         <td className="right font-medium">
           <AmountCell

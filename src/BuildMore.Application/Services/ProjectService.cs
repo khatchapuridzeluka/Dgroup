@@ -13,12 +13,10 @@ public class ProjectService : IProjectService
     private const decimal LargestRate = 1000;
 
     private readonly IProjectStore _projects;
-    private readonly IExpenseCategoryStore _categories;
 
-    public ProjectService(IProjectStore projects, IExpenseCategoryStore categories)
+    public ProjectService(IProjectStore projects)
     {
         _projects = projects;
-        _categories = categories;
     }
 
     public async Task<IReadOnlyList<ProjectResponse>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -32,11 +30,6 @@ public class ProjectService : IProjectService
         var project = new Project(Guid.CreateVersion7(), request.Name, request.Address, request.CadastralCode, request.Company, request.TaxId,
             request.UsdRate, request.BankTarget);
         _projects.Add(project);
-        foreach (var category in CreateCategories(project.Id, new RecordIdSequence(DateTimeOffset.UtcNow, DefaultCategories.All.Count)))
-        {
-            _categories.Add(category);
-        }
-
         await _projects.SaveChangesAsync(cancellationToken);
         return ToResponse(project);
     }

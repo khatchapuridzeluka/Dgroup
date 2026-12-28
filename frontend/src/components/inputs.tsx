@@ -4,6 +4,7 @@ import type { Currency } from "../api/client";
 import * as format from "../format";
 import { addDays, parseAmount, parseDate } from "../parse";
 import { useText } from "../text";
+import { categoryColor } from "../theme";
 import { Anchored, IconButton, Segmented } from "./ui";
 
 type FieldProps = Omit<ComponentProps<"input">, "value" | "onChange" | "ref" | "defaultValue">;
@@ -355,5 +356,49 @@ export function Suggest<T>({
         </Anchored>
       )}
     </>
+  );
+}
+
+/**
+ * The category of an expense, typed: the list shows every category while nothing is typed and narrows with each letter.
+ * A name that is not in the list becomes a new category when the expense is saved.
+ */
+export function CategoryInput({
+  value,
+  onChange,
+  categories,
+  bare,
+  ...props
+}: FieldProps & {
+  value: string;
+  onChange: (value: string) => void;
+  categories: readonly { name: string; color: string }[];
+  bare?: boolean;
+  ref?: Ref<HTMLInputElement>;
+}) {
+  const [isTyping, setIsTyping] = useState(false);
+  return (
+    <Suggest
+      {...props}
+      bare={bare}
+      value={value}
+      onChange={(next) => {
+        setIsTyping(true);
+        onChange(next);
+      }}
+      onFocus={(event) => {
+        setIsTyping(false);
+        props.onFocus?.(event);
+      }}
+      filter={isTyping ? value : ""}
+      options={categories}
+      text={(category) => category.name}
+      render={(category) => (
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: categoryColor(category.color) }} aria-hidden />
+          {category.name}
+        </span>
+      )}
+    />
   );
 }

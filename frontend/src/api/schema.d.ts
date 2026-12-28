@@ -1487,47 +1487,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/projects/{projectId}/expenses/category-guess": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Returns the category a new expense with this name would get: the one the name had last, or the one its words point to. */
-        get: {
-            parameters: {
-                query?: {
-                    name?: string;
-                    supplier?: string;
-                };
-                header?: never;
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Category chosen */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CategoryGuessResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/projects/{projectId}/expenses/paste": {
         parameters: {
             query?: never;
@@ -2901,13 +2860,6 @@ export interface components {
              */
             conversationId?: string | null;
         };
-        CategoryGuessResponse: {
-            /**
-             * Format: uuid
-             * @description The category this name had last, or the one its words point to; "სხვა" when nothing matches.
-             */
-            categoryId: string;
-        };
         /** @enum {string} */
         CategoryKind: "Cost" | "Financing";
         CategoryMonthTotal: {
@@ -3304,9 +3256,11 @@ export interface components {
             supplier?: string | null;
             /**
              * Format: uuid
-             * @description Left out, a new expense gets the category its name had last, or one guessed from its words; a changed one keeps its own.
+             * @description Left out with CategoryName too, a new expense gets the category its name had last, or სხვა; a changed one keeps its own.
              */
             categoryId?: string | null;
+            /** @description A category by its name, as it was typed: the project's category of that name, or a new one made with it. Wins over CategoryId. */
+            categoryName?: string | null;
             /**
              * Format: double
              * @description Not 0; negative when the money came back.

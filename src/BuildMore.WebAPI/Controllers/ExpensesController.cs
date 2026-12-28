@@ -50,17 +50,6 @@ public class ExpensesController : ControllerBase
     }
 
     /// <summary>
-    /// Returns the category a new expense with this name would get: the one the name had last, or the one its words point to.
-    /// </summary>
-    /// <response code="200">Category chosen</response>
-    [HttpGet("projects/{projectId:guid}/expenses/category-guess")]
-    public async Task<ActionResult<CategoryGuessResponse>> GuessCategoryAsync(
-        Guid projectId, [FromQuery] string? name, [FromQuery] string? supplier, CancellationToken cancellationToken)
-    {
-        return Ok(await _expenseService.GuessCategoryAsync(projectId, name, supplier, cancellationToken));
-    }
-
-    /// <summary>
     /// Adds one expense.
     /// </summary>
     /// <response code="201">Expense added</response>

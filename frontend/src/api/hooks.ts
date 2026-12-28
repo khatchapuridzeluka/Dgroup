@@ -65,15 +65,6 @@ export const useExpenseSummary = (projectId: string, query: ExpenseQuery) =>
     placeholderData: keepPreviousData,
   });
 
-export const useCategoryGuess = (projectId: string, name: string, supplier: string, enabled: boolean) =>
-  useQuery({
-    queryKey: projectKey(projectId, "expenses", "category-guess", name.trim(), supplier.trim()),
-    queryFn: () =>
-      unwrap(api.GET("/projects/{projectId}/expenses/category-guess", { params: { path: { projectId }, query: { name, supplier } } })),
-    enabled,
-    placeholderData: keepPreviousData,
-  });
-
 export const useExpenseSuggestions = (projectId: string) =>
   useQuery({
     queryKey: projectKey(projectId, "expenses", "suggestions"),

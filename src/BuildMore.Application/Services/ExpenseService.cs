@@ -24,6 +24,10 @@ public class ExpenseService : IExpenseService
     private readonly IExchangeRateStore _rates;
     private readonly TimeProvider _timeProvider;
 
+    private const string OtherName = "სხვა";
+
+    private static readonly string[] Colors = ["blue", "teal", "green", "lime", "yellow", "orange", "red", "magenta", "purple"];
+
     public ExpenseService(
         IExpenseStore expenses, IExpenseCategoryStore categories, IProjectStore projects, IDealStore deals,
         IExchangeRateStore rates, TimeProvider timeProvider)
@@ -137,14 +141,6 @@ public class ExpenseService : IExpenseService
         return ToResponse(expense);
     }
 
-    public async Task<CategoryGuessResponse> GuessCategoryAsync(
-        Guid projectId, string? name, string? supplier, CancellationToken cancellationToken = default)
-    {
-        var categories = await _categories.GetAllAsync(projectId, cancellationToken);
-        var finder = new CategoryFinder(categories, await _expenses.GetNamesAsync(projectId, cancellationToken));
-        return new CategoryGuessResponse { CategoryId = finder.For(name ?? "", supplier) };
-    }
-
     public async Task<PastedExpensesResponse> ReadPasteAsync(
         Guid projectId, PasteExpensesRequest request, CancellationToken cancellationToken = default)
     {
@@ -155,8 +151,7 @@ public class ExpenseService : IExpenseService
 
         var project = await _projects.GetAsync(projectId, cancellationToken);
         var rates = await _rates.ForAsync(project, cancellationToken);
-        var categories = await _categories.GetAllAsync(projectId, cancellationToken);
-        var finder = new CategoryFinder(categories, await _expenses.GetNamesAsync(projectId, cancellationToken));
+        var finder = new CategoryFinder(await _expenses.GetNamesAsync(projectId, cancellationToken));
         var buyers = (await _deals.GetAllAsync(projectId, cancellationToken)).Select(d => d.BuyerName).ToList();
         var today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
         var pasted = PastedRows.Read(request.Text);
@@ -169,7 +164,7 @@ public class ExpenseService : IExpenseService
                     Date = row.Date ?? today,
                     Name = row.Name,
                     Supplier = row.Supplier,
-                    CategoryId = finder.For(row.Name, row.Supplier),
+                    CategoryId = finder.For(row.Name),
                     Amount = row.Amount,
                     Currency = row.Currency,
                     IsConstruction = row.IsConstruction,
@@ -205,9 +200,10 @@ public class ExpenseService : IExpenseService
     public async Task<ExpenseResponse> UpdateAsync(Guid id, ExpenseRequest request, CancellationToken cancellationToken = default)
     {
         var expense = await FindAsync(id, cancellationToken);
-        var categories = await CategoryIdsAsync(expense.ProjectId, cancellationToken);
-        Validate(request, categories, mayHaveNoAmount: expense.Amount == 0);
-        expense.Edit(request.Date, request.Name, request.Supplier, request.CategoryId ?? expense.CategoryId, Checks.Cents(request.Amount),
+        var categories = await _categories.GetAllAsync(expense.ProjectId, cancellationToken);
+        Validate(request, categories.Select(c => c.Id).ToHashSet(), mayHaveNoAmount: expense.Amount == 0);
+        var named = Named(expense.ProjectId, request, categories.ToList());
+        expense.Edit(request.Date, request.Name, request.Supplier, named ?? request.CategoryId ?? expense.CategoryId, Checks.Cents(request.Amount),
             request.Currency, request.IsConstruction, request.Method, request.PaidBy, request.Note);
         await _expenses.SaveChangesAsync(cancellationToken);
         return ToResponse(expense);
@@ -328,18 +324,54 @@ public class ExpenseService : IExpenseService
         Guid projectId, IReadOnlyList<ExpenseRequest> requests, CancellationToken cancellationToken)
     {
         var categories = await _categories.GetAllAsync(projectId, cancellationToken);
-        var known = categories.Select(c => c.Id).ToHashSet();
+        var categoryIds = categories.Select(c => c.Id).ToHashSet();
         foreach (var request in requests)
         {
-            Validate(request, known, mayHaveNoAmount: false);
+            Validate(request, categoryIds, mayHaveNoAmount: false);
         }
 
-        var finder = new CategoryFinder(categories, await _expenses.GetNamesAsync(projectId, cancellationToken));
+        var finder = new CategoryFinder(await _expenses.GetNamesAsync(projectId, cancellationToken));
+        var known = categories.ToList();
         var ids = new RecordIdSequence(_timeProvider.GetUtcNow(), requests.Count);
         return requests
-            .Select(r => new Expense(ids.Next(), projectId, r.Date, r.Name, r.Supplier, r.CategoryId ?? finder.For(r.Name, r.Supplier),
+            .Select(r => new Expense(ids.Next(), projectId, r.Date, r.Name, r.Supplier,
+                Named(projectId, r, known) ?? r.CategoryId ?? finder.For(r.Name) ?? Fallback(projectId, known),
                 Checks.Cents(r.Amount), r.Currency, r.IsConstruction, r.Method, r.PaidBy, r.Note))
             .ToList();
+    }
+
+    /// <summary>The category a typed name stands for: the project's one of that name, else a new one, added to the list.</summary>
+    private Guid? Named(Guid projectId, ExpenseRequest request, List<ExpenseCategory> known)
+    {
+        if (string.IsNullOrWhiteSpace(request.CategoryName))
+        {
+            return null;
+        }
+
+        var name = Checks.Name(request.CategoryName, ExpenseCategory.MaxNameLength);
+        return Find(known, name)?.Id ?? Make(projectId, name, null, known).Id;
+    }
+
+    /// <summary>სხვა, made the first time an expense needs it.</summary>
+    private Guid Fallback(Guid projectId, List<ExpenseCategory> known)
+    {
+        return (known.FirstOrDefault(c => c.Key == DefaultCategories.Other) ?? Find(known, OtherName)
+            ?? Make(projectId, OtherName, DefaultCategories.Other, known)).Id;
+    }
+
+    private static ExpenseCategory? Find(IReadOnlyList<ExpenseCategory> known, string name)
+    {
+        return known.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private ExpenseCategory Make(Guid projectId, string name, string? key, List<ExpenseCategory> known)
+    {
+        var position = known.Select(c => c.Position).DefaultIfEmpty().Max() + 1;
+        var color = key == DefaultCategories.Other ? "gray" : Colors[known.Count % Colors.Length];
+        var category = new ExpenseCategory(Guid.CreateVersion7(), projectId, position, name, color, CategoryKind.Cost, key);
+        _categories.Add(category);
+        known.Add(category);
+        return category;
     }
 
     private async Task<Expense> FindAsync(Guid id, CancellationToken cancellationToken)

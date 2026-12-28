@@ -1,12 +1,11 @@
-import { type KeyboardEvent, useDeferredValue, useRef, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { useAddExpense, useCategories, useCategoryGuess, useExpenseSuggestions } from "../api/hooks";
+import { useAddExpense, useCategories, useExpenseSuggestions } from "../api/hooks";
 import * as format from "../format";
 import { errorText, useText } from "../text";
 import { NameOption } from "./ExpenseForm";
-import { AmountInput, DateInput, Suggest } from "./inputs";
+import { AmountInput, CategoryInput, DateInput, Suggest } from "./inputs";
 import { useProjectId } from "./project";
-import { Select } from "./ui";
 
 /**
  * The first row of the sheet is always empty and ready: type, press Enter, type the next. The date stays, because people
@@ -21,7 +20,7 @@ export function ExpenseQuickAdd() {
   const [date, setDate] = useState<string | null>(format.today());
   const [name, setName] = useState("");
   const [supplier, setSupplier] = useState("");
-  const [chosenCategoryId, setCategoryId] = useState("");
+  const [category, setCategory] = useState("");
   const [gel, setGel] = useState<number | null>(null);
   const [usd, setUsd] = useState<number | null>(null);
   const [isConstruction, setIsConstruction] = useState(true);
@@ -29,8 +28,6 @@ export function ExpenseQuickAdd() {
   const [problem, setProblem] = useState<string | null>(null);
   const nameField = useRef<HTMLInputElement>(null);
   const gelField = useRef<HTMLInputElement>(null);
-  const guess = useCategoryGuess(projectId, useDeferredValue(name), useDeferredValue(supplier), chosenCategoryId === "").data;
-  const categoryId = chosenCategoryId || guess?.categoryId || "";
 
   const save = async () => {
     if (add.isPending) {
@@ -54,14 +51,14 @@ export function ExpenseQuickAdd() {
         date: date ?? format.today(),
         name,
         supplier,
-        categoryId: categoryId === "" ? null : categoryId,
+        categoryName: category.trim() === "" ? null : category.trim(),
         amount: (gel ?? usd)!,
         currency: gel === null ? "USD" : "GEL",
         isConstruction,
       });
       setName("");
       setSupplier("");
-      setCategoryId("");
+      setCategory("");
       setGel(null);
       setUsd(null);
       setIsConstruction(true);
@@ -101,7 +98,10 @@ export function ExpenseQuickAdd() {
             text={(option) => option.name}
             render={(option) => <NameOption option={option} />}
             onPick={(option) => {
-              setCategoryId(option.categoryId);
+              const used = categories.find((candidate) => candidate.id === option.categoryId);
+              if (used !== undefined) {
+                setCategory(used.name);
+              }
               setIsConstruction(option.isConstruction);
             }}
             onKeyDown={onKeyDown}
@@ -119,13 +119,15 @@ export function ExpenseQuickAdd() {
           />
         </td>
         <td>
-          <Select aria-label={t.expenses.category} value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </Select>
+          <CategoryInput
+            aria-label={t.expenses.category}
+            placeholder={t.expenses.categoryPlaceholder}
+            maxLength={60}
+            value={category}
+            onChange={setCategory}
+            categories={categories}
+            onKeyDown={onKeyDown}
+          />
         </td>
         <td>
           <AmountInput
