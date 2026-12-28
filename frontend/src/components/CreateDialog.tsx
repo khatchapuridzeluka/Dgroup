@@ -1,28 +1,23 @@
 import { createContext, type ReactNode, use, useCallback, useState } from "react";
-import { useNavigate } from "react-router";
 import { CircleCheck } from "lucide-react";
-import type { Currency, Expense } from "../api/client";
-import { useAddBudgetItem, useAddCalculation, useAddDeal, useAddExpense, useAddFundingEntry, useAddPayment, useAddUnit } from "../api/hooks";
+import type { Expense } from "../api/client";
+import { useAddDeal, useAddExpense, useAddPayment, useAddUnit } from "../api/hooks";
 import * as format from "../format";
 import { useText } from "../text";
 import type { Dictionary } from "../text/ka";
-import { BudgetForm } from "./BudgetForm";
 import { DealForm } from "./DealForm";
 import { ExpenseForm } from "./ExpenseForm";
-import { formError } from "./formError";
-import { FundingEntryForm } from "./FundingForms";
-import { CurrencyToggle } from "./inputs";
 import { PaymentForm } from "./PaymentForm";
 import { unitLabel, useProjectId } from "./project";
 import { showToast } from "./toasts";
-import { Button, Checkbox, Field, FormProblem, Input, Modal, Select } from "./ui";
+import { Button, Checkbox, Field, Modal, Select } from "./ui";
 import { UnitForm } from "./UnitForm";
 
-type CreateKind = "expense" | "payment" | "deal" | "unit" | "funding" | "budget" | "calculation";
+type CreateKind = "expense" | "payment" | "deal" | "unit";
 
-export const createKinds: CreateKind[] = ["expense", "payment", "deal", "unit", "funding", "budget", "calculation"];
+export const createKinds: CreateKind[] = ["expense", "payment", "deal", "unit"];
 
-type Opening = { kind: CreateKind; expense?: Partial<Expense>; unitId?: string; dealId?: string; sourceId?: string };
+type Opening = { kind: CreateKind; expense?: Partial<Expense>; unitId?: string; dealId?: string };
 
 const CreateContext = createContext<(opening: Opening) => void>(() => undefined);
 
@@ -49,9 +44,6 @@ const forms: Record<CreateKind, (props: FormProps) => ReactNode> = {
   payment: AddPayment,
   deal: AddDeal,
   unit: AddUnit,
-  funding: AddFunding,
-  budget: AddBudget,
-  calculation: AddCalculation,
 };
 
 function CreateDialog({ opening, onClose }: { opening: Opening; onClose: () => void }) {
@@ -168,56 +160,4 @@ function AddUnit({ error, onAdded, onError }: FormProps) {
   const t = useText();
   const add = useAddUnit(useProjectId());
   return <UnitForm id={FormId} error={error} onSubmit={(body) => add.mutateAsync(body).then((unit) => onAdded(unitLabel(t, unit)), onError)} />;
-}
-
-function AddFunding({ error, opening, onAdded, onError }: FormProps) {
-  const add = useAddFundingEntry();
-  return (
-    <FundingEntryForm
-      id={FormId}
-      sourceId={opening.sourceId}
-      error={error}
-      onSubmit={(sourceId, body) =>
-        add.mutateAsync({ sourceId, body }).then((source) => onAdded(`${source.name}, ${format.money(body.amount, body.currency)}`), onError)
-      }
-    />
-  );
-}
-
-function AddBudget({ error, onAdded, onError }: FormProps) {
-  const add = useAddBudgetItem(useProjectId());
-  return <BudgetForm id={FormId} error={error} onSubmit={(body) => add.mutateAsync(body).then((item) => onAdded(item.name), onError)} />;
-}
-
-function AddCalculation({ error, onAdded, onError }: FormProps) {
-  const t = useText();
-  const projectId = useProjectId();
-  const navigate = useNavigate();
-  const add = useAddCalculation(projectId);
-  const [name, setName] = useState("");
-  const [currency, setCurrency] = useState<Currency>("GEL");
-  const errors = formError(t, error);
-  return (
-    <form
-      id={FormId}
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        add.mutateAsync({ name, currency, lines: [] }).then((calculation) => {
-          onAdded(calculation.name);
-          void navigate(`/p/${projectId}/calculations`);
-        }, onError);
-      }}
-    >
-      <Field label={t.common.name} required error={errors.at("NameRequired", "TextTooLong")}>
-        {(field) => (
-          <span className="flex gap-2">
-            <Input {...field} data-autofocus value={name} onChange={(event) => setName(event.target.value)} />
-            <CurrencyToggle value={currency} onChange={setCurrency} />
-          </span>
-        )}
-      </Field>
-      <FormProblem text={errors.rest()} />
-    </form>
-  );
 }

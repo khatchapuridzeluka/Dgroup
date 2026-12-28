@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+      <ProjectReference Include="..\BuildMore.Domain\BuildMore.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <InternalsVisibleTo Include="BuildMore.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="Prompts\*.md" LogicalName="BuildMore.Application.Prompts.%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <!-- XML doc comments on contracts flow into the API's OpenAPI document -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+    </PropertyGroup>
+
+</Project>

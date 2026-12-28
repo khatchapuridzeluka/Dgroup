@@ -4,7 +4,7 @@
     {
       "name": "api",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/SilverMoon.WebAPI", "--launch-profile", "http"],
+      "runtimeArgs": ["run", "--project", "src/BuildMore.WebAPI", "--launch-profile", "http"],
       "port": 5026,
       "url": "http://localhost:5026"
     },

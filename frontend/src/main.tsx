@@ -8,15 +8,12 @@ import { Layout } from "./components/Layout";
 import { RequireSignIn } from "./components/RequireSignIn";
 import { ToastHost } from "./components/ToastHost";
 import { showToast } from "./components/toasts";
-import { BudgetPage } from "./pages/BudgetPage";
-import { CalculationsPage } from "./pages/CalculationsPage";
 import { ExcelPage } from "./pages/ExcelPage";
 import { ExpensesPage } from "./pages/ExpensesPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { HomePage } from "./pages/HomePage";
 import { NewProjectPage } from "./pages/NewProjectPage";
 import { OverviewPage } from "./pages/OverviewPage";
-import { PartnersPage } from "./pages/PartnersPage";
 import { SalesPage } from "./pages/SalesPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -66,9 +63,6 @@ const router = createBrowserRouter([
       { path: "expenses", element: <ExpensesPage /> },
       { path: "units", element: <UnitsPage /> },
       { path: "sales", element: <SalesPage /> },
-      { path: "partners", element: <PartnersPage /> },
-      { path: "budget", element: <BudgetPage /> },
-      { path: "calculations", element: <CalculationsPage /> },
       { path: "history", element: <HistoryPage /> },
       { path: "excel", element: <ExcelPage /> },
       { path: "settings", element: <SettingsPage /> },

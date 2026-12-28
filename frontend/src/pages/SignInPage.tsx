@@ -17,7 +17,7 @@ export function SignInPage() {
       <div className="w-full max-w-[380px] rounded-lg border border-line bg-white px-6 py-6 shadow-sm">
         <div className="flex items-center gap-2.5 text-lg font-semibold text-ink">
           <Logo />
-          SILVERMOON
+          BuildMore
         </div>
         <p className="mt-2 text-sm text-subtle">{t.auth.prompt}</p>
         {message && (

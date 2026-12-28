@@ -1,8 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   api,
-  type BudgetItemRequest,
-  type CalculationRequest,
   type CategoryRequest,
   type ChangeExpensesRequest,
   type DealAccountingRequest,
@@ -12,8 +10,6 @@ import {
   type ExpenseList,
   type ExpenseQuery,
   type ExpenseRequest,
-  type FundingEntryRequest,
-  type FundingSourceRequest,
   type ImportPreview,
   type PaymentRequest,
   type Project,
@@ -100,31 +96,6 @@ export const useDeals = (projectId: string) =>
   useQuery({
     queryKey: projectKey(projectId, "deals"),
     queryFn: () => unwrap(api.GET("/projects/{projectId}/deals", { params: { path: { projectId } } })),
-  });
-
-export const useFunding = (projectId: string) =>
-  useQuery({
-    queryKey: projectKey(projectId, "funding"),
-    queryFn: () => unwrap(api.GET("/projects/{projectId}/funding", { params: { path: { projectId } } })),
-  });
-
-export const useProfit = (projectId: string, pricePerM2: number | undefined) =>
-  useQuery({
-    queryKey: projectKey(projectId, "profit", pricePerM2),
-    queryFn: () => unwrap(api.GET("/projects/{projectId}/profit", { params: { path: { projectId }, query: { pricePerM2 } } })),
-    placeholderData: keepPreviousData,
-  });
-
-export const useBudget = (projectId: string) =>
-  useQuery({
-    queryKey: projectKey(projectId, "budget"),
-    queryFn: () => unwrap(api.GET("/projects/{projectId}/budget", { params: { path: { projectId } } })),
-  });
-
-export const useCalculations = (projectId: string) =>
-  useQuery({
-    queryKey: projectKey(projectId, "calculations"),
-    queryFn: () => unwrap(api.GET("/projects/{projectId}/calculations", { params: { path: { projectId } } })),
   });
 
 export const useActivity = (projectId: string, filter: { recordType?: RecordType; action?: ActivityAction; page: number }) =>
@@ -250,50 +221,6 @@ export const useAddPayment = () =>
 export const useUpdatePayment = () =>
   useChange(({ id, body }: { id: string; body: PaymentRequest }) => unwrap(api.PUT("/payments/{id}", { params: { path: { id } }, body })));
 
-export const useAddFundingSource = (projectId: string) =>
-  useChange(
-    (body: FundingSourceRequest) =>
-      unwrap(api.POST("/projects/{projectId}/funding-sources", { params: { path: { projectId } }, body })),
-    { quiet: true },
-  );
-
-export const useUpdateFundingSource = () =>
-  useChange(
-    ({ id, body }: { id: string; body: FundingSourceRequest }) =>
-      unwrap(api.PUT("/funding-sources/{id}", { params: { path: { id } }, body })),
-    { quiet: true },
-  );
-
-export const useAddFundingEntry = () =>
-  useChange(
-    ({ sourceId, body }: { sourceId: string; body: FundingEntryRequest }) =>
-      unwrap(api.POST("/funding-sources/{id}/entries", { params: { path: { id: sourceId } }, body })),
-    { quiet: true },
-  );
-
-export const useUpdateFundingEntry = () =>
-  useChange(({ id, body }: { id: string; body: FundingEntryRequest }) =>
-    unwrap(api.PUT("/funding-entries/{id}", { params: { path: { id } }, body })),
-  );
-
-export const useAddBudgetItem = (projectId: string) =>
-  useChange(
-    (body: BudgetItemRequest) => unwrap(api.POST("/projects/{projectId}/budget-items", { params: { path: { projectId } }, body })),
-    { quiet: true },
-  );
-
-export const useUpdateBudgetItem = () =>
-  useChange(({ id, body }: { id: string; body: BudgetItemRequest }) => unwrap(api.PUT("/budget-items/{id}", { params: { path: { id } }, body })));
-
-export const useAddCalculation = (projectId: string) =>
-  useChange(
-    (body: CalculationRequest) => unwrap(api.POST("/projects/{projectId}/calculations", { params: { path: { projectId } }, body })),
-    { quiet: true },
-  );
-
-export const useUpdateCalculation = () =>
-  useChange(({ id, body }: { id: string; body: CalculationRequest }) => unwrap(api.PUT("/calculations/{id}", { params: { path: { id } }, body })));
-
 /** Deletes one record of any type; each type has its own address. */
 const deletions: Record<Exclude<RecordType, "ExpenseCategory">, (id: string) => Promise<unknown>> = {
   Project: (id) => unwrap(api.DELETE("/projects/{id}", { params: { path: { id } } })),
@@ -301,10 +228,6 @@ const deletions: Record<Exclude<RecordType, "ExpenseCategory">, (id: string) => 
   Deal: (id) => unwrap(api.DELETE("/deals/{id}", { params: { path: { id } } })),
   Payment: (id) => unwrap(api.DELETE("/payments/{id}", { params: { path: { id } } })),
   Expense: (id) => unwrap(api.DELETE("/expenses/{id}", { params: { path: { id } } })),
-  FundingSource: (id) => unwrap(api.DELETE("/funding-sources/{id}", { params: { path: { id } } })),
-  FundingEntry: (id) => unwrap(api.DELETE("/funding-entries/{id}", { params: { path: { id } } })),
-  BudgetItem: (id) => unwrap(api.DELETE("/budget-items/{id}", { params: { path: { id } } })),
-  Calculation: (id) => unwrap(api.DELETE("/calculations/{id}", { params: { path: { id } } })),
 };
 
 export type DeletableType = keyof typeof deletions;

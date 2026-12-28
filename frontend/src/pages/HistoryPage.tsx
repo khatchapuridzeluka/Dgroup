@@ -155,9 +155,9 @@ function Changes({ entry }: { entry: ActivityEntry }) {
 
 const named: Record<string, (t: Dictionary) => Record<string, string>> = {
   Method: (t) => t.method,
-  Status: (t) => ({ ...t.budgetStatus, ...t.unitStatus }),
-  Kind: (t) => ({ ...t.dealKind, ...t.fundingKind, ...t.categoryKind }),
-  Type: (t) => ({ ...t.unitType, ...t.entryType }),
+  Status: (t) => t.unitStatus,
+  Kind: (t) => ({ ...t.dealKind, ...t.categoryKind }),
+  Type: (t) => t.unitType,
   Currency: () => ({ GEL: "₾", USD: "$" }),
 };
 

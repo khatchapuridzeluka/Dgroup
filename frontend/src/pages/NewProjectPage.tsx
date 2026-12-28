@@ -29,7 +29,7 @@ export function NewProjectPage() {
     <main className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-8">
       <div className="flex items-center justify-between gap-4">
         <span className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em]">
-          <Logo />SILVERMOON
+          <Logo />BuildMore
         </span>
         {projects.length > 0 && (
           <Link to="/" className={buttonClass("subtle")}>

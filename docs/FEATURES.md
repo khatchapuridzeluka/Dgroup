@@ -5,10 +5,10 @@ What each page does and the rules behind its figures. Every total here comes fro
 ## Everywhere
 
 - **Sign-in.** Every page except the privacy policy (`/privacy`, in Georgian and English, which Meta needs for the WhatsApp app) needs a Google account from the allowed list; anyone else sees why they cannot get in. The session is kept when the browser closes and lasts 30 days, renewed with every use, so signing in again is needed only after 30 days without opening the app. The menu at the bottom shows who is signed in and signs out; the history and the assistant record that name.
-- **Adding.** "შექმნა" in the header or the key `C` opens one window for everything: an expense, a buyer's payment, a sale or reservation, a unit, money of a partner or bank, a planned cost, a calculation. With "კიდევ ერთის დამატება" it stays open for the next one.
+- **Adding.** "შექმნა" in the header or the key `C` opens one window for everything: an expense, a buyer's payment, a sale or reservation, or a unit. With "კიდევ ერთის დამატება" it stays open for the next one.
 - **Changing in place.** A cell becomes a field with a click, `Enter`, `F2` or simply typing. `Enter` saves and goes down, `Tab` saves and goes on, `Escape` keeps the old value, the arrow keys walk from cell to cell.
 - **Amounts** may be sums: `12*35+100`. Spaces, thousands separators and the comma of the Georgian keyboard are understood. **Dates** may be short: `7` is this month, `7.12` this year; the arrow keys move a day.
-- **Deleting** happens at once and the message offers to undo it. A buyer with payments, a partner with entries, a category and a project ask first and say what goes with them. Everything deleted can be brought back from the history.
+- **Deleting** happens at once and the message offers to undo it. A buyer with payments, a category and a project ask first and say what goes with them. Everything deleted can be brought back from the history.
 - **Search** (`Ctrl+K`) finds pages, units by number, buyers by name or phone, expenses, and things to add.
 - **Live.** A change appears in every open window without a refresh; its row is yellow for a moment and the others see who did what. Without a connection the header says so, nothing typed is lost, and it reconnects by itself.
 - **Language.** Georgian, with English in the header. The choice is kept in the browser.
@@ -49,20 +49,6 @@ The key figures first: what is sold, received and still to receive, what is spen
 - **Bank:** what of each sale went through the bank and what still has to, against the target in Settings.
 - **Utilities and VAT:** the fee each buyer pays and whether it is paid; the amounts the VAT is and is not paid on.
 
-## Partners and bank
-
-- One sheet per partner, bank or lender: money put in, returned, and interest, in dollars or lari, with a date or without.
-- **Balance** is what was put in minus what was returned. Interest is separate.
-- **Expected profit** = signed sales + the value of everything free − costs. The price of the free space can be tried with the slider. It is shown twice: with what is spent until today (without interest and money given to partners, with the interest paid as its own line) and with the budget. With a share in percent each partner sees their part.
-
-## Budget
-
-Planned costs with their status. With search words, separated by commas, the expenses that contain them count as spent on that cost. When more is spent than planned, the row says by how much.
-
-## Calculations
-
-Small sums with a title, lines and a total, in lari or dollars. A line below zero is subtracted.
-
 ## History
 
 Every change with who, when, the old and the new value, filtered by kind and action. Deleted records have a button that brings them back; it is refused when the place is taken, for example when the unit has a new buyer.
@@ -75,19 +61,17 @@ Every change with who, when, the old and the new value, filtered by kind and act
 ## Settings
 
 - The project's name, address, company and codes.
-- **Dollar rate:** the National Bank's official rate, fetched once for each day that needs it. An expense or a partner's money is converted at the rate of its own day; plans and amounts without a date at the newest one. The reserve rate in Settings is only used while no bank rate is known.
+- **Dollar rate:** the National Bank's official rate, fetched once for each day that needs it. An expense is converted at the rate of its own day; amounts without a date at the newest one. The reserve rate in Settings is only used while no bank rate is known.
 - **Categories:** name, colour and kind. A financing category (interest, money given to partners) is money spent but not a cost of the building. Deleting a category moves its expenses to another.
 
 ## Assistant (ასისტენტი)
 
-- A chat beside the page, answered by Claude Sonnet. It reads the project through eight tools and cannot change anything:
+- A chat beside the page, answered by Claude Sonnet. It reads the project through six tools and cannot change anything:
   - `query_expenses`: expenses filtered by period, category, company, words and kind, grouped by month, category, company, name or payer, or the largest single ones; `missing=amount` finds those written down without an amount. Every row comes ranked, with lari, dollars, both together at the rate of each day, and its share.
-  - `query_cash_flow`: buyers' payments against expenses month by month, in dollars, with the difference, its rank and the running balance. Undated payments and partners' money have no month, so they are given as totals.
+  - `query_cash_flow`: buyers' payments against expenses month by month, in dollars, with the difference, its rank and the running balance. Undated payments have no month, so they are given as a total.
   - `query_units`: units by type, state and floor, sorted by number, price, area or price per m², with the totals of each type; `missing=price|area` finds the gaps.
   - `query_sales`: deals by buyer and state, sorted by debt, paid, price, unit or unpaid VAT, with the totals, the bank, utility fees and VAT (the amounts it is due on); every payment when three deals or fewer match, and `missing=date` lists the payments without a date. No phone numbers.
-  - `query_budget`: every budget item with what is planned, spent, left and over, ranked in dollars.
-  - `query_funding`: each partner, the bank and lenders with their share of the profit; for one of them every contribution and return, and the interest by year.
-  - `get_overview`: sales, spending, units, partners, the bank, the budget and the expected profit at once.
+  - `get_overview`: sales, spending and units at once.
   - `calculate`: exact arithmetic, so the model never works a number out itself.
 - Every number in an answer must come from a tool or from the question. Under the answer are the pages it is based on, opened with the same filters, and a note when the calculator was used. One answer may call tools at most 10 times.
 - **Saved:** every conversation is in the database (`chat_conversations`, `chat_messages`), with who asked. Only its newest 20 messages are sent, so a long one does not cost more and more.

@@ -1,4 +1,4 @@
-# SILVERMOON's public web server, the only service with open ports. It gets and renews the HTTPS certificate for the
+# BuildMore's public web server, the only service with open ports. It gets and renews the HTTPS certificate for the
 # domain itself (kept on the caddy-data volume), serves the React app and passes /api/* to the API.
 {$DOMAIN:silvermoon.gradewise.ge} {
 	encode zstd gzip

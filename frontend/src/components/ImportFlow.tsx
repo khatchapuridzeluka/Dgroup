@@ -93,9 +93,6 @@ function Preview({ preview, file, onOtherFile }: { preview: ImportPreview; file:
     { label: t.excel.parking, count: counts.parking },
     { label: t.excel.deals, count: counts.deals, note: format.money(preview.sales, "USD") },
     { label: t.excel.payments, count: counts.payments, note: t.excel.paymentsNote(counts.paymentsWithDate) },
-    { label: t.excel.funding, count: counts.fundingEntries },
-    { label: t.excel.budget, count: counts.budgetItems },
-    { label: t.excel.calculations, count: counts.calculations },
   ].filter((row) => row.count > 0);
 
   const submit = (event: FormEvent) => {

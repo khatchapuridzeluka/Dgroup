@@ -1,16 +1,16 @@
 # Local development database. Start with: docker compose up -d
 # It listens on 5433, so it can run next to gradewise's Postgres (5432), and is only reachable from this machine.
-name: silvermoon
+name: buildmore
 
 services:
   postgres:
     image: postgres:18
-    container_name: silvermoon-postgres
+    container_name: buildmore-postgres
     environment:
-      POSTGRES_DB: silvermoon
-      POSTGRES_USER: silvermoon
-      # Local only. The same value is in src/SilverMoon.WebAPI/appsettings.Development.json.
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-silvermoon}
+      POSTGRES_DB: buildmore
+      POSTGRES_USER: buildmore
+      # Local only. The same value is in src/BuildMore.WebAPI/appsettings.Development.json.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-buildmore}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:

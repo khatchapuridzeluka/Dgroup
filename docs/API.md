@@ -1,8 +1,8 @@
 # API
 
-Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/swagger`. The frontend calls the same paths under `/api`, which Vite forwards. Requests and answers are JSON; the shapes are in `src/SilverMoon.Application/Contracts/`, in one folder per controller.
+Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/swagger`. The frontend calls the same paths under `/api`, which Vite forwards. Requests and answers are JSON; the shapes are in `src/BuildMore.Application/Contracts/`, in one folder per controller.
 
-- **Sign-in:** every endpoint needs the session cookie that Google sign-in sets (`silvermoon_session`), and answers 401 without it; only `/health` and the sign-in routes are open. The signed-in name is recorded with every change; the header `X-Client-Id` says from which window, so a window is not told about its own changes.
+- **Sign-in:** every endpoint needs the session cookie that Google sign-in sets (`buildmore_session`), and answers 401 without it; only `/health` and the sign-in routes are open. The signed-in name is recorded with every change; the header `X-Client-Id` says from which window, so a window is not told about its own changes.
 - **Errors** are problem details with a `code` from `ErrorCode`, for example `AmountRequired`; the frontend has a text for each.
 - **Deleting** only marks a record; `POST /activity/restore` brings it back.
 - **Live updates:** the SignalR hub `/live` sends `changed` with a `DataChange` after every save: which project and kinds of records, what, how many and by whom.
@@ -77,37 +77,6 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 | `PUT` | `/payments/{id}` | Changes a payment and returns the deal with its new totals. |
 | `DELETE` | `/payments/{id}` | Deletes a payment (it is only marked deleted and can be brought back). |
 
-## Partners, bank and profit
-
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/projects/{projectId}/funding` | Returns the partners, banks and lenders with what each put in, got back and was paid in interest. |
-| `GET` | `/projects/{projectId}/profit` | Returns the expected profit if everything free were sold, at the list prices or at the given price per square metre. |
-| `POST` | `/projects/{projectId}/funding-sources` | Adds a partner, a bank or a lender. |
-| `PUT` | `/funding-sources/{id}` | Changes a partner, bank or lender. |
-| `DELETE` | `/funding-sources/{id}` | Deletes a partner, bank or lender with its entries (only marked deleted; it can be brought back). |
-| `POST` | `/funding-sources/{id}/entries` | Adds money put in, returned or paid as interest, and returns the partner, bank or lender with its new totals. |
-| `PUT` | `/funding-entries/{id}` | Changes an entry and returns the partner, bank or lender with its new totals. |
-| `DELETE` | `/funding-entries/{id}` | Deletes an entry (it is only marked deleted and can be brought back). |
-
-## Budget
-
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/projects/{projectId}/budget` | Returns the planned costs with what is already spent on each, and the totals. |
-| `POST` | `/projects/{projectId}/budget-items` | Adds a planned cost. |
-| `PUT` | `/budget-items/{id}` | Changes a planned cost. |
-| `DELETE` | `/budget-items/{id}` | Deletes a planned cost (it is only marked deleted and can be brought back). |
-
-## Calculations
-
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/projects/{projectId}/calculations` | Returns the project's calculations with their lines and totals, in order. |
-| `POST` | `/projects/{projectId}/calculations` | Adds a calculation. |
-| `PUT` | `/calculations/{id}` | Changes a calculation; the given lines replace the earlier ones. |
-| `DELETE` | `/calculations/{id}` | Deletes a calculation (it is only marked deleted and can be brought back). |
-
 ## History
 
 | Method | Path | What it does |
@@ -126,7 +95,7 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 
 | Method | Path | What it does |
 |---|---|---|
-| `GET` | `/projects/{projectId}/export` | Returns everything in the project as an Excel workbook: expenses, units, deals, payments, partners, budget and calculations. |
+| `GET` | `/projects/{projectId}/export` | Returns everything in the project as an Excel workbook: expenses, units, deals and payments. |
 | `GET` | `/projects/{projectId}/export/expenses` | Returns the expenses that match the filters as an Excel workbook; takes the same filters as the list. |
 
 ## Assistant

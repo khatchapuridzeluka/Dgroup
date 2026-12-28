@@ -1,6 +1,6 @@
 # How the workbook is read
 
-The import (`src/SilverMoon.Application/Import/`) turns the company's workbook into records. It is the same code for the preview and the real import, and it saves nothing itself. Two rules hold for all of it:
+The import (`src/BuildMore.Application/Import/`) turns the company's workbook into records. It is the same code for the preview and the real import, and it saves nothing itself. Two rules hold for all of it:
 
 1. **Nothing is guessed silently.** Whatever is corrected, moved or left out becomes a note with its cell, which the Excel page shows before the import.
 2. **Every total of the workbook is checked.** It is either reached exactly or the difference is explained by name (`ImportChecks`).
@@ -16,10 +16,7 @@ Sheets are found by what is in them, because people rename and move them (`Sheet
 | `განშლა2`: "ბინა N1" with area, price, buyer, phone and up to ten payments | Apartments, sales and payments |
 | `განშლა2`, below: commercial space and parking | Units, reservations |
 | `განშლა2`, below and beside: utilities, VAT, the bank list | The bank, utilities and VAT of each sale |
-| `განშლა2`, the sum with the collected utilities | A calculation |
 | `Sheet1`, the shorter list of the same units | Buyers' full names, registered and mortgage, what each sale still has to bring to the bank, the target in Settings |
-| `Sheet3`: partners and the bank, interest, planned costs | Partners and bank, budget |
-| `Sheet2`: small sums | Calculations |
 
 ## The journal
 

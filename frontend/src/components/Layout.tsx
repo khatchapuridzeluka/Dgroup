@@ -154,7 +154,7 @@ function Wordmark() {
   return (
     <Link to={`/p/${projectId}`} className="flex items-center gap-2 rounded-md px-1 text-[17px] font-semibold tracking-[-0.01em]">
       <Logo />
-      SILVERMOON
+      BuildMore
     </Link>
   );
 }

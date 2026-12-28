@@ -3,15 +3,15 @@
 # on the VM from the folder holding this file and .env: docker compose pull, then docker compose up -d. Settings come
 # from .env next to it (never in the repository); see deploy/.env.example.
 # Only "web" is public: Caddy on ports 80 and 443, with the HTTPS certificate for DOMAIN on the caddy-data volume.
-name: silvermoon
+name: buildmore
 
 x-api: &api
   build:
     context: ..
     dockerfile: deploy/api.Dockerfile
-  image: ${IMAGE_PREFIX:-ghcr.io/khatchapuridzeluka/silvermoon}-api:${IMAGE_TAG:-latest}
+  image: ${IMAGE_PREFIX:-ghcr.io/khatchapuridzeluka/buildmore}-api:${IMAGE_TAG:-latest}
   environment:
-    ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=silvermoon;Username=silvermoon;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};GSS Encryption Mode=Disable
+    ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=buildmore;Username=buildmore;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};GSS Encryption Mode=Disable
     Anthropic__ApiKey: ${ANTHROPIC_API_KEY:-}
     Google__ClientId: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
     Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET in .env}
@@ -38,7 +38,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/web.Dockerfile
-    image: ${IMAGE_PREFIX:-ghcr.io/khatchapuridzeluka/silvermoon}-web:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/khatchapuridzeluka/buildmore}-web:${IMAGE_TAG:-latest}
     environment:
       DOMAIN: ${DOMAIN:-silvermoon.gradewise.ge}
     ports:
@@ -74,13 +74,13 @@ services:
   postgres:
     image: postgres:18
     environment:
-      POSTGRES_DB: silvermoon
-      POSTGRES_USER: silvermoon
+      POSTGRES_DB: buildmore
+      POSTGRES_USER: buildmore
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U silvermoon -d silvermoon"]
+      test: ["CMD-SHELL", "pg_isready -U buildmore -d buildmore"]
       interval: 5s
       timeout: 5s
       retries: 12

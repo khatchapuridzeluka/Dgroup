@@ -1,11 +1,8 @@
 import type {
   ActivityAction,
-  BudgetStatus,
   CategoryKind,
   DealKind,
   ErrorCode,
-  FundingEntryType,
-  FundingKind,
   ImportCheckKind,
   ImportNoteKind,
   ImportReason,
@@ -24,7 +21,6 @@ const errors: Record<ErrorCode, string> = {
   AreaInvalid: "ფართი 0-ზე მეტი უნდა იყოს.",
   PriceInvalid: "ჩაწერე ფასი.",
   RateInvalid: "ჩაწერე, რამდენი ლარია ერთი დოლარი, მაგალითად 2.70.",
-  PercentInvalid: "პროცენტი 0-დან 100-მდე უნდა იყოს.",
   DateInvalid: "თარიღი არასწორია.",
   UnknownValue: "ასეთი მნიშვნელობა არ არსებობს.",
   NameTaken: "ეს სახელი უკვე არსებობს.",
@@ -52,9 +48,6 @@ const unitTypes: Record<UnitType, string> = { Apartment: "ბინები", C
 const unitStatus: Record<UnitStatus, string> = { Free: "თავისუფალი", Sold: "გაყიდული", Reserved: "დაჯავშნილი", Barter: "ბარტერი" };
 const dealKind: Record<DealKind, string> = { Sale: "გაყიდვა", Reservation: "ჯავშანი", Barter: "ბარტერი" };
 const method: Record<PaymentMethod, string> = { Cash: "ნაღდი", Transfer: "გადარიცხვა", Card: "ბარათი", Mortgage: "იპოთეკა" };
-const fundingKind: Record<FundingKind, string> = { Partner: "პარტნიორი", Bank: "ბანკი", Lender: "გამსესხებელი" };
-const entryType: Record<FundingEntryType, string> = { Contribution: "შემოტანილი", Return: "დაბრუნებული", Interest: "პროცენტი" };
-const budgetStatus: Record<BudgetStatus, string> = { Planned: "დაგეგმილი", InProgress: "მიმდინარე", Done: "დასრულებული" };
 const categoryKind: Record<CategoryKind, string> = { Cost: "მშენებლობის ხარჯი", Financing: "ფინანსური" };
 
 const action: Record<ActivityAction, string> = {
@@ -72,10 +65,6 @@ const recordType: Record<RecordType, string> = {
   Payment: "გადახდა",
   Expense: "ხარჯი",
   ExpenseCategory: "კატეგორია",
-  FundingSource: "პარტნიორი ან ბანკი",
-  FundingEntry: "პარტნიორის ან ბანკის თანხა",
-  BudgetItem: "ბიუჯეტის ხარჯი",
-  Calculation: "გათვლა",
 };
 
 const checkKind: Record<ImportCheckKind, string> = {
@@ -93,8 +82,6 @@ const checkKind: Record<ImportCheckKind, string> = {
   Utilities: "კომუნალური",
   VatPaid: "დღგ გადახდილი",
   VatPending: "დღგ დარჩენილი",
-  Funding: "პარტნიორები და ბანკი",
-  Interest: "გადახდილი პროცენტი",
 };
 
 const checkReason: Record<ImportReason, string> = {
@@ -175,9 +162,6 @@ const field: Record<string, string> = {
   Units: "ბინა და ფართი",
   Deals: "გარიგება",
   Payments: "გადახდა",
-  FundingEntries: "პარტნიორებისა და ბანკის თანხა",
-  BudgetItems: "ბიუჯეტის ხარჯი",
-  Calculations: "გათვლა",
 };
 
 export const ka = {
@@ -190,9 +174,6 @@ export const ka = {
   unitStatus,
   dealKind,
   method,
-  fundingKind,
-  entryType,
-  budgetStatus,
   categoryKind,
   action,
   recordType,
@@ -203,9 +184,6 @@ export const ka = {
     expenses: "ხარჯები",
     units: "ბინები",
     sales: "გაყიდვები",
-    partners: "პარტნიორები და ბანკი",
-    budget: "ბიუჯეტი",
-    calculations: "გათვლები",
     history: "ისტორია",
     excel: "ექსელი",
     settings: "პარამეტრები",
@@ -262,7 +240,7 @@ export const ka = {
     sections: [
       {
         heading: "ვინ ვართ",
-        body: "SILVERMOON არის სამშენებლო კომპანიის შიდა აპლიკაცია: ხარჯების, ბინების, გაყიდვების, პარტნიორებისა და ბიუჯეტის აღრიცხვა. მას იყენებენ მხოლოდ კომპანიის მიერ დაშვებული ადამიანები. კონტაქტი: khachapuridzelukacpp@gmail.com.",
+        body: "BuildMore არის სამშენებლო კომპანიის შიდა აპლიკაცია: ხარჯების, ბინებისა და გაყიდვების აღრიცხვა. მას იყენებენ მხოლოდ კომპანიის მიერ დაშვებული ადამიანები. კონტაქტი: khachapuridzelukacpp@gmail.com.",
       },
       {
         heading: "რა მონაცემებს ვინახავთ",
@@ -286,7 +264,7 @@ export const ka = {
     prompt: "გასაგრძელებლად შედი Google-ის ანგარიშით.",
     signIn: "Google-ით შესვლა",
     checking: "მოწმდება შესვლა…",
-    notAllowed: "ამ Google-ის ანგარიშს SILVERMOON-ში შესვლის უფლება არ აქვს. შედი ნებადართული ანგარიშით.",
+    notAllowed: "ამ Google-ის ანგარიშს BuildMore-ში შესვლის უფლება არ აქვს. შედი ნებადართული ანგარიშით.",
     failed: "Google-ით შესვლა ვერ დასრულდა. სცადე თავიდან.",
     signedInAs: "შესული ხარ როგორც",
     signOut: "გასვლა",
@@ -311,7 +289,7 @@ export const ka = {
   chat: {
     title: "ასისტენტი",
     startNew: "ახალი საუბარი",
-    intro: "ვხედავ პროექტის ხარჯებს, ბინებს, გაყიდვებს, პარტნიორებს და ბიუჯეტს. ციფრებს ვიღებ პირდაპირ მონაცემებიდან და თავად არაფერს ვითვლი თავში. შეცვლა არაფრის შემიძლია.",
+    intro: "ვხედავ პროექტის ხარჯებს, ბინებს და გაყიდვებს. ციფრებს ვიღებ პირდაპირ მონაცემებიდან და თავად არაფერს ვითვლი თავში. შეცვლა არაფრის შემიძლია.",
     examples: ["რაში დავხარჯეთ ყველაზე მეტი?", "ვის მართებს ყველაზე მეტი?", "რამდენი თავისუფალი ბინა დარჩა და რა ღირს?"],
     placeholder: "ჰკითხე ასისტენტს",
     send: "გაგზავნა",
@@ -341,9 +319,6 @@ export const ka = {
     payment: "მყიდველის გადახდა",
     deal: "გაყიდვა ან ჯავშანი",
     unit: "ბინა ან ფართი",
-    funding: "პარტნიორის ან ბანკის თანხა",
-    budget: "დაგეგმილი ხარჯი",
-    calculation: "გათვლა",
   },
 
   overview: {
@@ -625,68 +600,6 @@ export const ka = {
     addDeal: "გაყიდვის დამატება",
   },
 
-  partners: {
-    title: "პარტნიორები და ბანკი",
-    add: "პარტნიორის ან ბანკის დამატება",
-    editTitle: "შეცვლა",
-    kind: "ვინ არის",
-    contributed: "შემოტანილი",
-    returned: "დაბრუნებული",
-    balance: "ნაშთი",
-    interest: "გადახდილი პროცენტი",
-    share: "მოგების წილი, %",
-    rate: "წლიური პროცენტი, %",
-    newEntry: "ახალი თანხა",
-    noEntries: "თანხა ჯერ არ არის ჩაწერილი",
-    deleteText: (name: string, count: number) => `${name}: წაიშლება მისი ${count} თანხაც. დაბრუნება ისტორიიდან შეგიძლია.`,
-    profit: "მოსალოდნელი მოგება",
-    profitText: "თუ ყველა თავისუფალი ფართი გაიყიდა ამ ფასად",
-    freePrice: "თავისუფალი ფართის ფასი",
-    listPrices: "დღევანდელი ფასები",
-    signedSales: "გაყიდული",
-    freeValue: "თავისუფალი ფართი",
-    costs: "დახარჯული",
-    costsHint: "პროცენტისა და პარტნიორებზე გაცემულის გარეშე",
-    byActual: "დღემდე დახარჯულით",
-    byBudget: "ბიუჯეტის მიხედვით",
-    budget: "ბიუჯეტი",
-    result: "მოგება",
-    shares: "წილების მიხედვით",
-    noShares: "ჩაწერე პარტნიორების წილი პროცენტებში და აქ მათი მოგება გამოჩნდება.",
-    emptyTitle: "პარტნიორი ან ბანკი ჯერ არ არის",
-    emptyText: "დაამატე, ვისი ფულია პროექტში, და ჩაწერე რა შემოვიდა და რა დაბრუნდა.",
-  },
-
-  budget: {
-    title: "ბიუჯეტი",
-    planned: "დაგეგმილი",
-    spent: "დახარჯული",
-    remaining: "დარჩენილი",
-    status: "სტატუსი",
-    match: "საძებნი სიტყვები",
-    matchHint: "ხარჯები, რომლებშიც ეს სიტყვები წერია, დახარჯულში ჩაითვლება. რამდენიმე სიტყვა მძიმით გამოყავი.",
-    matchPlaceholder: "მაგალითად: არქიტექტორი",
-    spentCount: (count: number) => `${count} ხარჯი`,
-    newItem: "ახალი დაგეგმილი ხარჯი",
-    overspent: (amount: string) => `${amount} მეტი`,
-    emptyTitle: "ბიუჯეტი ცარიელია",
-    emptyText: "ჩაწერე, რის გადახდას გეგმავ, და გამოჩნდება, რამდენი დარჩა.",
-    inDollars: "ჯამი დოლარშია. დახარჯული ითვლება იმ დღის კურსით, დანარჩენი დღევანდელით",
-  },
-
-  calculations: {
-    title: "გათვლები",
-    hint: "პატარა ანგარიშები, რომლებიც ცალკე ფურცელზე კეთდებოდა",
-    add: "ახალი გათვლა",
-    newName: "ახალი გათვლა",
-    line: "სტრიქონი",
-    addLine: "სტრიქონის დამატება",
-    deleteLine: "სტრიქონის წაშლა",
-    minusHint: "გამოსაკლები თანხა მინუსით ჩაწერე",
-    emptyTitle: "გათვლა ჯერ არ არის",
-    emptyText: "მაგალითად, რა დაჯდა ერთი აივნის კაფელი.",
-  },
-
   history: {
     title: "ისტორია",
     allTypes: "ყველაფერი",
@@ -711,7 +624,7 @@ export const ka = {
     choose: "ფაილის არჩევა",
     reading: "იკითხება",
     exportTitle: "გადმოწერა",
-    exportText: "მთელი პროექტი ერთ ექსელის ფაილად: ხარჯები, ბინები, გაყიდვები, გადახდები, პარტნიორები, ბიუჯეტი და გათვლები.",
+    exportText: "მთელი პროექტი ერთ ექსელის ფაილად: ხარჯები, ბინები, გაყიდვები და გადახდები.",
     exportAll: "პროექტის გადმოწერა",
     found: "რა მოიძებნა",
     apartments: "ბინა",
@@ -721,9 +634,6 @@ export const ka = {
     payments: "გადახდა",
     paymentsNote: (dated: number) => `${dated} თარიღით`,
     expenses: "ხარჯი",
-    funding: "პარტნიორებისა და ბანკის თანხა",
-    budget: "დაგეგმილი ხარჯი",
-    calculations: "გათვლა",
     checks: "ემთხვევა თუ არა ჯამები",
     checksOk: "ექსელის ყველა ჯამი ემთხვევა ან განსხვავება ახსნილია.",
     checksBad: "ზოგი ჯამი არ ემთხვევა. შეამოწმე, სანამ შემოიტან.",

@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/silvermoon
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/buildmore
 
 jobs:
   backend:
@@ -30,7 +30,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Test
-        run: dotnet test --project tests/SilverMoon.Tests
+        run: dotnet test --project tests/BuildMore.Tests
 
   frontend:
     name: Frontend build
@@ -139,7 +139,7 @@ jobs:
           HOST_KEY: ${{ secrets.VM_HOST_KEY }}
           VM_HOST: ${{ secrets.VM_HOST }}
           VM_USER: ${{ secrets.VM_USER }}
-          VM_APP_DIR: ${{ vars.VM_APP_DIR || '~/SilverMoon' }}
+          VM_APP_DIR: ${{ vars.VM_APP_DIR || '~/BuildMore' }}
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT: ${{ github.sha }}
@@ -161,6 +161,11 @@ jobs:
           remote bash -s -- "$VM_APP_DIR" <<'SCRIPT'
           set -euo pipefail
           dir="${1/#\~/$HOME}"
+          if [ ! -e "$dir" ] && [ -d "$HOME/SilverMoon" ]; then
+            echo "Moving the stack of the app's old name: stopping it and renaming ~/SilverMoon (its .env included)."
+            (cd "$HOME/SilverMoon" && docker compose down) || true
+            mv "$HOME/SilverMoon" "$dir"
+          fi
           mkdir -p "$dir"
           if [ ! -f "$dir/.env" ]; then
             echo "::error::$dir/.env is missing: copy deploy/.env.example there and fill it in."
