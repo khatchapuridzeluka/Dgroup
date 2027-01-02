@@ -132,13 +132,15 @@ public class ExpenseService : IExpenseService
         };
     }
 
-    public async Task<ExpenseResponse> AddAsync(Guid projectId, ExpenseRequest request, CancellationToken cancellationToken = default)
+    public Task<ExpenseResponse> AddAsync(Guid projectId, ExpenseRequest request, CancellationToken cancellationToken = default)
     {
-        await _projects.GetAsync(projectId, cancellationToken);
-        var expense = (await CreateAsync(projectId, [request], cancellationToken))[0];
-        _expenses.Add(expense);
-        await _expenses.SaveChangesAsync(cancellationToken);
-        return ToResponse(expense);
+        return AddOneAsync(projectId, request, id: null, cancellationToken);
+    }
+
+    public Task<ExpenseResponse> AddDraftedAsync(
+        Guid id, Guid projectId, ExpenseRequest request, CancellationToken cancellationToken = default)
+    {
+        return AddOneAsync(projectId, request, id, cancellationToken);
     }
 
     public async Task<PastedExpensesResponse> ReadPasteAsync(
@@ -312,6 +314,15 @@ public class ExpenseService : IExpenseService
         return new InvalidRequestException(ErrorCode.CategoryMissing, "The category does not exist.");
     }
 
+    private async Task<ExpenseResponse> AddOneAsync(Guid projectId, ExpenseRequest request, Guid? id, CancellationToken cancellationToken)
+    {
+        await _projects.GetAsync(projectId, cancellationToken);
+        var expense = (await CreateAsync(projectId, [request], cancellationToken, id))[0];
+        _expenses.Add(expense);
+        await _expenses.SaveChangesAsync(cancellationToken);
+        return ToResponse(expense);
+    }
+
     private async Task<MoneyTotal> OfKindAsync(
         Guid projectId, ExpenseQuery query, bool isConstruction, UsdRates rates, CancellationToken cancellationToken)
     {
@@ -321,7 +332,7 @@ public class ExpenseService : IExpenseService
     }
 
     private async Task<IReadOnlyList<Expense>> CreateAsync(
-        Guid projectId, IReadOnlyList<ExpenseRequest> requests, CancellationToken cancellationToken)
+        Guid projectId, IReadOnlyList<ExpenseRequest> requests, CancellationToken cancellationToken, Guid? onlyId = null)
     {
         var categories = await _categories.GetAllAsync(projectId, cancellationToken);
         var categoryIds = categories.Select(c => c.Id).ToHashSet();
@@ -334,7 +345,7 @@ public class ExpenseService : IExpenseService
         var known = categories.ToList();
         var ids = new RecordIdSequence(_timeProvider.GetUtcNow(), requests.Count);
         return requests
-            .Select(r => new Expense(ids.Next(), projectId, r.Date, r.Name, r.Supplier,
+            .Select(r => new Expense(onlyId ?? ids.Next(), projectId, r.Date, r.Name, r.Supplier,
                 Named(projectId, r, known) ?? r.CategoryId ?? finder.For(r.Name) ?? Fallback(projectId, known),
                 Checks.Cents(r.Amount), r.Currency, r.IsConstruction, r.Method, r.PaidBy, r.Note))
             .ToList();

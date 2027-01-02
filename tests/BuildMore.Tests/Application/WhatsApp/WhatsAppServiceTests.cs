@@ -23,14 +23,18 @@ public class WhatsAppServiceTests
         _chats = new FakeChatStore(_data);
         var tools = new ChatTools(_data);
         _context = tools.Context;
-        var chat = new ChatService(new FakeProjectStore(_data), _chats, _model, new FakeCurrentUser(), _clock, tools.Context,
-            tools.Expenses, tools.Units, tools.Sales, tools.Overview, tools.Calculator, tools.CashFlow);
+        var user = new FakeCurrentUser();
+        var draftStore = new FakeExpenseDraftStore(_data);
+        var drafts = new ExpenseDraftService(draftStore, tools.ExpenseService, new FakeExpenseStore(_data), new FakeExpenseCategoryStore(_data),
+            _chats, user, _clock);
+        var chat = new ChatService(new FakeProjectStore(_data), _chats, draftStore, drafts, _model, user, _clock, tools.Context,
+            tools.Expenses, tools.Units, tools.Sales, tools.Overview, tools.Calculator, tools.CashFlow, tools.Drafts);
         var settings = new WhatsAppSettings
         {
             AppUrl = "https://buildmore.example/",
             Contacts = [new WhatsAppContact { Number = "+995 500 00 00 01", Name = "ლუკა" }],
         };
-        _service = new WhatsAppService(settings, chat, new FakeProjectStore(_data), _sender, _speech);
+        _service = new WhatsAppService(settings, chat, new FakeProjectStore(_data), _sender, _speech, drafts, user);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

@@ -14,7 +14,9 @@ public class WhatsAppWebhookTests
           "contacts":[{"profile":{"name":"Test"},"wa_id":"995500000001"}],
           "messages":[
             {"from":"995500000001","id":"wamid.A","timestamp":"1","type":"text","text":{"body":"ვის მართებს?"}},
-            {"from":"995500000001","id":"wamid.B","timestamp":"2","type":"audio","audio":{"id":"9"}}]}}]},
+            {"from":"995500000001","id":"wamid.B","timestamp":"2","type":"audio","audio":{"id":"9"}},
+            {"from":"995500000001","id":"wamid.D","timestamp":"3","type":"interactive","context":{"id":"wamid.X"},
+             "interactive":{"type":"button_reply","button_reply":{"id":"draft:confirm:1:2","title":"თანხმობა"}}}]}}]},
           {"id":"1","changes":[{"field":"messages","value":{"statuses":[{"id":"wamid.C","status":"read"}]}}]}]}
         """;
 
@@ -48,8 +50,9 @@ public class WhatsAppWebhookTests
         var messages = _webhook.Read(Encoding.UTF8.GetBytes(Notification));
 
         Assert.Equal(
-            [("wamid.A", "995500000001", "text", "ვის მართებს?", null), ("wamid.B", "995500000001", "audio", null, "9")],
-            messages.Select(m => (m.Id, m.From, m.Type, m.Text, m.AudioId)));
+            [("wamid.A", "995500000001", "text", "ვის მართებს?", null, null), ("wamid.B", "995500000001", "audio", null, "9", null),
+                ("wamid.D", "995500000001", "interactive", null, null, "draft:confirm:1:2")],
+            messages.Select(m => (m.Id, m.From, m.Type, m.Text, m.AudioId, m.ButtonId)));
         Assert.Empty(_webhook.Read("not json"u8.ToArray()));
         Assert.Empty(_webhook.Read("""{"entry":"x"}"""u8.ToArray()));
     }

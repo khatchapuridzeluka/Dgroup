@@ -1285,6 +1285,168 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/expense-drafts/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Saves an expense the assistant wrote down; agreeing again changes nothing. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ExpenseDraftRequest"];
+                    "text/json": components["schemas"]["ExpenseDraftRequest"];
+                    "application/*+json": components["schemas"]["ExpenseDraftRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved as an expense with the draft's ID */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseDraftResponse"];
+                    };
+                };
+                /** @description The draft was changed after this version, is discarded, or is older than a day */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No draft with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-drafts/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Throws a draft away. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Discarded */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseDraftResponse"];
+                    };
+                };
+                /** @description The draft is saved already */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No draft with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-drafts/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a saved draft back by deleting its expense, which the history can bring back. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Expense deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseDraftResponse"];
+                    };
+                };
+                /** @description The draft was never saved */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No draft with this ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/expenses": {
         parameters: {
             query?: never;
@@ -2911,6 +3073,8 @@ export interface components {
             tools: string[];
             /** @description The pages that show what the answer is based on. */
             links: components["schemas"]["ChatLink"][];
+            /** @description The expenses written down that are shown under this answer; each only under the newest answer about it. */
+            drafts: components["schemas"]["ExpenseDraftResponse"][];
         };
         ChatResponse: {
             /** Format: uuid */
@@ -3202,7 +3366,7 @@ export interface components {
          *     English text for it.
          * @enum {string}
          */
-        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "PictureUnreadable" | "FileTypeNotAllowed" | "FileTooLarge" | "ParentDeleted" | "QuestionRequired" | "ChatNotConfigured" | "ChatKeyRejected" | "ChatLimitReached" | "ChatBusy" | "ChatUnavailable";
+        ErrorCode: "NameRequired" | "AmountRequired" | "BuyerRequired" | "TextTooLong" | "NumberInvalid" | "AreaInvalid" | "PriceInvalid" | "RateInvalid" | "DateInvalid" | "UnknownValue" | "NameTaken" | "UnitNumberTaken" | "UnitHasDeal" | "CategoryMissing" | "CategoryInUse" | "LastCategory" | "NothingSelected" | "TooManyRows" | "FileMissing" | "FileUnreadable" | "WorkbookUnknown" | "PictureUnreadable" | "FileTypeNotAllowed" | "FileTooLarge" | "ParentDeleted" | "QuestionRequired" | "ChatNotConfigured" | "ChatKeyRejected" | "ChatLimitReached" | "ChatBusy" | "ChatUnavailable" | "DraftChanged" | "DraftClosed";
         /** @description The newest official rate; both are null until the first one was received. */
         ExchangeRateResponse: {
             /** Format: date */
@@ -3227,6 +3391,44 @@ export interface components {
             /** Format: int32 */
             expenseCount: number;
         };
+        ExpenseDraftRequest: {
+            /**
+             * Format: int32
+             * @description The version that was on the screen.
+             */
+            version: number;
+        };
+        /** @description An expense the assistant wrote down and that waits for its person's agreement; a field nobody gave is null. */
+        ExpenseDraftResponse: {
+            /**
+             * Format: uuid
+             * @description Also the expense's ID once it is saved.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Sent back with the agreement, so nobody agrees to a version they did not see.
+             */
+            version: number;
+            state: components["schemas"]["ExpenseDraftState"];
+            name: string;
+            /** Format: double */
+            amount: number;
+            currency: components["schemas"]["Currency"];
+            /** Format: date */
+            date: string;
+            /** @description The category it will get: the one that was said, or the one this name had last; null when it will be სხვა. */
+            category?: string | null;
+            /** @description Whether saving adds the category to the list. */
+            isNewCategory: boolean;
+            supplier?: string | null;
+            isConstruction: boolean;
+            paidBy?: string | null;
+            method?: components["schemas"]["PaymentMethod"] | null;
+            note?: string | null;
+        };
+        /** @enum {string} */
+        ExpenseDraftState: "Open" | "Saved" | "Discarded" | "Undone" | "Expired";
         ExpenseIdsRequest: {
             ids: string[];
         };

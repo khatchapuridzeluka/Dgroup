@@ -56,6 +56,7 @@ export type ImportNote = Schemas["ImportNote"];
 export type ImportNoteKind = Schemas["ImportNoteKind"];
 export type Chat = Schemas["ChatResponse"];
 export type ChatMessage = Schemas["ChatMessageResponse"];
+export type ExpenseDraft = Schemas["ExpenseDraftResponse"];
 export type DataChange = Schemas["DataChange"];
 export type ErrorCode = Schemas["ErrorCode"];
 export type CurrentUser = Schemas["CurrentUserResponse"];

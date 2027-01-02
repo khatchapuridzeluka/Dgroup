@@ -22,6 +22,8 @@ public class ChatTools
         Overview = new OverviewTools(dashboard, Context);
         Calculator = new CalculatorTools(Context);
         CashFlow = new CashFlowTools(dashboard, Context);
+        Drafts = new DraftTools(categories, Context, new FakeTimeProvider());
+        ExpenseService = expenses;
     }
 
     public ChatContext Context { get; } = new();
@@ -37,4 +39,8 @@ public class ChatTools
     public CalculatorTools Calculator { get; }
 
     public CashFlowTools CashFlow { get; }
+
+    public DraftTools Drafts { get; }
+
+    public ExpenseService ExpenseService { get; }
 }

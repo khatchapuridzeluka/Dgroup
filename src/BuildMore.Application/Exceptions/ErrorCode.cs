@@ -37,4 +37,6 @@ public enum ErrorCode
     ChatLimitReached,
     ChatBusy,
     ChatUnavailable,
+    DraftChanged,
+    DraftClosed,
 }

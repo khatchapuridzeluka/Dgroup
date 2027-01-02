@@ -19,8 +19,12 @@ public class ChatServiceTests
     {
         _chats = new FakeChatStore(_data);
         var tools = new ChatTools(_data);
-        _service = new ChatService(new FakeProjectStore(_data), _chats, _model, new FakeCurrentUser(), new FakeTimeProvider(), tools.Context,
-            tools.Expenses, tools.Units, tools.Sales, tools.Overview, tools.Calculator, tools.CashFlow);
+        var user = new FakeCurrentUser();
+        var draftStore = new FakeExpenseDraftStore(_data);
+        var drafts = new ExpenseDraftService(draftStore, tools.ExpenseService, new FakeExpenseStore(_data), new FakeExpenseCategoryStore(_data),
+            _chats, user, new FakeTimeProvider());
+        _service = new ChatService(new FakeProjectStore(_data), _chats, draftStore, drafts, _model, user, new FakeTimeProvider(), tools.Context,
+            tools.Expenses, tools.Units, tools.Sales, tools.Overview, tools.Calculator, tools.CashFlow, tools.Drafts);
         _context = tools.Context;
     }
 
@@ -48,7 +52,7 @@ public class ChatServiceTests
 
         var chat = await AskAsync("რაზე დავხარჯეთ ყველაზე მეტი?");
 
-        Assert.Equal(6, _model.Tools.Count);
+        Assert.Equal(7, _model.Tools.Count);
         Assert.Equal(["query_expenses"], chat.Messages[1].Tools);
         Assert.Equal("view=charts", Assert.Single(chat.Messages[1].Links).Query);
         Assert.Empty(chat.Messages[0].Tools);

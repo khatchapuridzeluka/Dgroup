@@ -1,6 +1,7 @@
 using BuildMore.Application.Exceptions;
 using BuildMore.Application.Interfaces;
 using BuildMore.Application.Models;
+using BuildMore.Application.WhatsApp;
 
 namespace BuildMore.Tests.Application.Fakes;
 
@@ -17,6 +18,15 @@ public class FakeWhatsAppSender : IWhatsAppSender
     {
         Sent.Add((to, text));
         return Task.CompletedTask;
+    }
+
+    /// <summary>The messages with buttons, which are also in <see cref="Sent"/>.</summary>
+    public List<IReadOnlyList<WhatsAppButton>> Buttons { get; } = [];
+
+    public Task SendButtonsAsync(string to, string text, IReadOnlyList<WhatsAppButton> buttons, CancellationToken cancellationToken = default)
+    {
+        Buttons.Add(buttons);
+        return SendTextAsync(to, text, cancellationToken);
     }
 
     public Task<MediaFile> DownloadAsync(string mediaId, CancellationToken cancellationToken = default)

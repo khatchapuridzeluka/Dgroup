@@ -17,4 +17,7 @@ public record ChatMessageResponse
 
     /// <summary>The pages that show what the answer is based on.</summary>
     public required IReadOnlyList<ChatLink> Links { get; init; }
+
+    /// <summary>The expenses written down that are shown under this answer; each only under the newest answer about it.</summary>
+    public required IReadOnlyList<ExpenseDraftResponse> Drafts { get; init; }
 }

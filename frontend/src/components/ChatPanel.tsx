@@ -8,6 +8,7 @@ import { useChat } from "../api/chat";
 import { errorText, useText } from "../text";
 import { mainSections } from "../navigation";
 import { useProject, useProjectId } from "./project";
+import { DraftCard } from "./DraftCard";
 import { IconButton, Loading } from "./ui";
 
 const MaxLength = 8_000;
@@ -85,7 +86,7 @@ export function ChatPanel({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
         )}
         <div className="flex flex-col gap-4" aria-live="polite">
           {messages.map((message) => (
-            <Message key={message.id} message={message} />
+            <Message key={message.id} message={message} isWaiting={isWaiting} />
           ))}
           {isWaiting && (
             <>
@@ -133,12 +134,15 @@ export function ChatPanel({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
   );
 }
 
-function Message({ message }: { message: ChatMessage }) {
+function Message({ message, isWaiting }: { message: ChatMessage; isWaiting: boolean }) {
   return message.role === "User" ? (
     <Question text={message.text} />
   ) : (
     <div>
       <Answer text={message.text} />
+      {message.drafts.map((draft) => (
+        <DraftCard key={draft.id} draft={draft} isLocked={isWaiting} />
+      ))}
       <Sources message={message} />
     </div>
   );

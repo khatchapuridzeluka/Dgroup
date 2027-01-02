@@ -9,7 +9,7 @@ public record WhatsAppMessage
     /// <summary>The sender's number, digits only.</summary>
     public required string From { get; init; }
 
-    /// <summary>text, audio, image and so on.</summary>
+    /// <summary>text, audio, interactive (a pressed button), image and so on.</summary>
     public required string Type { get; init; }
 
     /// <summary>The text, for a text message.</summary>
@@ -17,4 +17,7 @@ public record WhatsAppMessage
 
     /// <summary>Meta's ID of the recording, for a voice message.</summary>
     public string? AudioId { get; init; }
+
+    /// <summary>The ID of the button that was pressed, for a reply to one.</summary>
+    public string? ButtonId { get; init; }
 }

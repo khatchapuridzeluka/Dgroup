@@ -22,6 +22,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
     public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
+    public DbSet<ExpenseDraft> ExpenseDrafts => Set<ExpenseDraft>();
     public DbSet<ModelCall> ModelCalls => Set<ModelCall>();
     public DbSet<ActivityEntry> Activity => Set<ActivityEntry>();
 

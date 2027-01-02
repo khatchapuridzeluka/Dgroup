@@ -121,6 +121,9 @@ Every endpoint with what it does, as Swagger shows it at `http://localhost:5026/
 |---|---|---|
 | `GET` | `/projects/{projectId}/chats/{id}` | Returns a conversation with the assistant. |
 | `POST` | `/projects/{projectId}/chats` | Asks the assistant and returns the conversation with its answer, the tools it used and the pages it is based on; a paid call of the language model. |
+| `POST` | `/expense-drafts/{id}/confirm` | Saves an expense the assistant wrote down; takes the version that was on the screen, and agreeing again changes nothing. |
+| `POST` | `/expense-drafts/{id}/discard` | Throws a draft away. |
+| `POST` | `/expense-drafts/{id}/undo` | Takes a saved draft back by deleting its expense, which the history can bring back. |
 
 ## WhatsApp
 

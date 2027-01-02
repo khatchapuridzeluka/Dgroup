@@ -79,14 +79,21 @@ Every change with who, when, the old and the new value, filtered by kind and act
 
 ## Assistant (ასისტენტი)
 
-- A chat beside the page, answered by Claude Sonnet. It reads the project through six tools and cannot change anything:
+- A chat beside the page, answered by Claude Sonnet. It reads the project through six tools, and can write down a new expense for somebody to agree to:
   - `query_expenses`: expenses filtered by period, category, company, words and kind, grouped by month, category, company, name or payer, or the largest single ones; `missing=amount` finds those written down without an amount. Every row comes ranked, with lari, dollars, both together at the rate of each day, and its share.
   - `query_cash_flow`: buyers' payments against expenses month by month, in dollars, with the difference, its rank and the running balance. Undated payments have no month, so they are given as a total.
   - `query_units`: units by type, state and floor, sorted by number, price, area or price per m², with the totals of each type; `missing=price|area` finds the gaps.
   - `query_sales`: deals by buyer and state, sorted by debt, paid, price, unit or unpaid VAT, with the totals, the bank, utility fees and VAT (the amounts it is due on); every payment when three deals or fewer match, and `missing=date` lists the payments without a date. No phone numbers.
   - `get_overview`: sales, spending and units at once.
   - `calculate`: exact arithmetic, so the model never works a number out itself.
+- **Adding an expense.** "დამიმატე ხარჯი 3000 ლარი" makes a draft (`expense_drafts`), which counts nowhere.
+  - The assistant asks for what the form requires and nobody said: the name and the amount. The currency is lari, the date today and the kind construction until somebody says otherwise.
+  - The complete draft is shown with every field, the optional ones still empty, and the buttons `თანხმობა` and `წაშლა`. It is written from the stored draft, not by the model.
+  - A correction ("არა, 3000") changes the same draft. The buttons under its older version then save nothing and show the newest one.
+  - Only the button saves, never words or the model. The saved expense can be taken back with `გაუქმება`; the history shows both as "name (ასისტენტით)".
+  - A category nobody has yet is added only after the assistant asked. Without one, the expense gets the category its name had last, or სხვა, as in the form.
+  - A draft can be agreed to for 24 hours; after that the assistant has to show it again.
 - Every number in an answer must come from a tool or from the question. Under the answer are the pages it is based on, opened with the same filters, and a note when the calculator was used. One answer may call tools at most 10 times.
 - **Saved:** every conversation is in the database (`chat_conversations`, `chat_messages`), with who asked. Only its newest 20 messages are sent, so a long one does not cost more and more.
 - **Cost:** every call is in `model_calls` with its model, tokens, duration and error. After `Anthropic:DailyQuestions` calls in a day (100) the assistant stops until midnight.
-- **On WhatsApp.** The same assistant answers the allowed numbers on WhatsApp, in plain WhatsApp formatting, with the app's pages to open under the answer. Each person's questions are saved under their name, in one conversation until it has been quiet for 12 hours or they write `ახალი`. A voice message is turned into text (ElevenLabs Scribe, Georgian) and answered like a written one; the assistant is told it may contain misheard words. A photo or file gets a short reply that only text and voice are read; the daily limit counts WhatsApp questions too.
+- **On WhatsApp.** The same assistant answers the allowed numbers on WhatsApp, in plain WhatsApp formatting, with the app's pages to open under the answer. Each person's questions are saved under their name, in one conversation until it has been quiet for 12 hours or they write `ახალი`. A voice message is turned into text (ElevenLabs Scribe, Georgian) and answered like a written one; the assistant is told it may contain misheard words. A photo or file gets a short reply that only text and voice are read; the daily limit counts WhatsApp questions too, but not pressed buttons.

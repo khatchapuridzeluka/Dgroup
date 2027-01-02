@@ -21,6 +21,8 @@ public class ChatService : IChatService
 
     private readonly IProjectStore _projects;
     private readonly IChatStore _chats;
+    private readonly IExpenseDraftStore _drafts;
+    private readonly IExpenseDraftService _draftService;
     private readonly ILanguageModel _model;
     private readonly ICurrentUser _currentUser;
     private readonly TimeProvider _timeProvider;
@@ -28,14 +30,17 @@ public class ChatService : IChatService
     private readonly IReadOnlyList<object> _tools;
 
     public ChatService(
-        IProjectStore projects, IChatStore chats, ILanguageModel model, ICurrentUser currentUser, TimeProvider timeProvider, ChatContext context,
+        IProjectStore projects, IChatStore chats, IExpenseDraftStore drafts, IExpenseDraftService draftService, ILanguageModel model,
+        ICurrentUser currentUser, TimeProvider timeProvider, ChatContext context,
         ExpenseTools expenseTools, UnitTools unitTools, SalesTools salesTools, OverviewTools overviewTools, CalculatorTools calculatorTools,
-        CashFlowTools cashFlowTools)
+        CashFlowTools cashFlowTools, DraftTools draftTools)
     {
         _context = context;
-        _tools = [expenseTools, unitTools, salesTools, overviewTools, calculatorTools, cashFlowTools];
+        _tools = [expenseTools, unitTools, salesTools, overviewTools, calculatorTools, cashFlowTools, draftTools];
         _projects = projects;
         _chats = chats;
+        _drafts = drafts;
+        _draftService = draftService;
         _model = model;
         _currentUser = currentUser;
         _timeProvider = timeProvider;
@@ -43,7 +48,8 @@ public class ChatService : IChatService
 
     public async Task<ChatResponse> GetAsync(Guid projectId, Guid id, CancellationToken cancellationToken = default)
     {
-        return ToResponse(await FindAsync(projectId, id, cancellationToken));
+        var conversation = await FindAsync(projectId, id, cancellationToken);
+        return await ToResponseAsync(conversation, await _drafts.GetOfConversationAsync(id, cancellationToken), cancellationToken);
     }
 
     /// <summary>The call is paid once it is sent, so it is finished and saved even when the window was closed meanwhile.</summary>
@@ -83,12 +89,14 @@ public class ChatService : IChatService
         var today = _timeProvider.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var messages = Recent(conversation.Messages);
         messages.Add(new ModelMessage { Role = ChatRole.User, Text = question });
-        _context.Begin(projectId);
+        var drafts = (isNew ? [] : await _drafts.GetOfConversationAsync(conversation.Id, cancellationToken)).ToList();
+        _context.Begin(projectId, drafts.Select(d => new DraftInProgress { Stored = d, Number = d.Number, Values = d.Values, State = d.StateAt(askedAt) }));
+        var draftsNow = DraftTools.Describe(_context.Drafts);
         var started = _timeProvider.GetTimestamp();
         ModelReply reply;
         try
         {
-            reply = await _model.ChatAsync(PromptLibrary.Chat(project.Name, today, onWhatsApp), messages, _tools, CancellationToken.None);
+            reply = await _model.ChatAsync(PromptLibrary.Chat(project.Name, today, onWhatsApp, draftsNow), messages, _tools, CancellationToken.None);
         }
         catch (LanguageModelException ex)
         {
@@ -103,10 +111,33 @@ public class ChatService : IChatService
             _chats.Add(conversation);
         }
 
+        KeepDrafts(conversation, exchange[^1], drafts);
         _chats.Add(ModelCall.Answered(
             conversation.Id, exchange[^1].Id, _model.ModelId, reply.Tokens, askedAt, _timeProvider.GetElapsedTime(started)));
         await _chats.SaveChangesAsync(CancellationToken.None);
-        return ToResponse(conversation);
+        return await ToResponseAsync(conversation, drafts, CancellationToken.None);
+    }
+
+    private void KeepDrafts(ChatConversation conversation, ChatMessage answer, List<ExpenseDraft> drafts)
+    {
+        var now = _timeProvider.GetUtcNow();
+        foreach (var changed in _context.Drafts.Where(d => d.IsTouched))
+        {
+            var draft = changed.Stored;
+            if (draft is null)
+            {
+                draft = new ExpenseDraft(conversation, changed.Number, changed.Values, now);
+                _drafts.Add(draft);
+                drafts.Add(draft);
+            }
+
+            draft.Change(changed.Values, now);
+            draft.ShowUnder(answer);
+            if (changed.State == ExpenseDraftState.Discarded)
+            {
+                draft.MoveTo(ExpenseDraftState.Discarded, now);
+            }
+        }
     }
 
     private static string CheckQuestion(string? text)
@@ -136,8 +167,13 @@ public class ChatService : IChatService
             .ToList();
     }
 
-    private static ChatResponse ToResponse(ChatConversation conversation)
+    private async Task<ChatResponse> ToResponseAsync(
+        ChatConversation conversation, IReadOnlyList<ExpenseDraft> drafts, CancellationToken cancellationToken)
     {
+        var shown = (await _draftService.DescribeAsync(conversation.ProjectId, drafts, cancellationToken)).ToDictionary(d => d.Id);
+        var byMessage = drafts.Where(d => shown.ContainsKey(d.Id))
+            .GroupBy(d => d.MessageId, d => shown[d.Id])
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<ExpenseDraftResponse>)g.ToList());
         return new ChatResponse
         {
             Id = conversation.Id,
@@ -145,6 +181,7 @@ public class ChatService : IChatService
                 .Select(m => new ChatMessageResponse
                 {
                     Id = m.Id, Role = m.Role, Text = m.Text, By = m.By, CreatedAt = m.CreatedAt, Tools = m.Tools, Links = m.Links,
+                    Drafts = byMessage.GetValueOrDefault(m.Id, []),
                 })
                 .ToList(),
         };

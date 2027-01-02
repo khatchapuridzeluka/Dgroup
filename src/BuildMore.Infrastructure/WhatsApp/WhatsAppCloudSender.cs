@@ -12,22 +12,42 @@ namespace BuildMore.Infrastructure.WhatsApp;
 /// <summary>Sends through Meta's WhatsApp Cloud API, as the business phone number in the settings.</summary>
 public class WhatsAppCloudSender(HttpClient http, WhatsAppSettings settings, ILogger<WhatsAppCloudSender> logger) : IWhatsAppSender
 {
-    public async Task SendTextAsync(string to, string text, CancellationToken cancellationToken = default)
+    public Task SendTextAsync(string to, string text, CancellationToken cancellationToken = default)
     {
-        var body = new Dictionary<string, object>
+        return SendMessageAsync(new Dictionary<string, object>
         {
             ["messaging_product"] = "whatsapp",
             ["recipient_type"] = "individual",
             ["to"] = to,
             ["type"] = "text",
             ["text"] = new Dictionary<string, object> { ["preview_url"] = false, ["body"] = text },
-        };
-        using var response = await PostAsync(body, cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        }, cancellationToken);
+    }
+
+    public Task SendButtonsAsync(
+        string to, string text, IReadOnlyList<WhatsAppButton> buttons, CancellationToken cancellationToken = default)
+    {
+        return SendMessageAsync(new Dictionary<string, object>
         {
-            var problem = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new WhatsAppException($"WhatsApp refused the message ({(int)response.StatusCode}): {Shorten(problem)}");
-        }
+            ["messaging_product"] = "whatsapp",
+            ["recipient_type"] = "individual",
+            ["to"] = to,
+            ["type"] = "interactive",
+            ["interactive"] = new Dictionary<string, object>
+            {
+                ["type"] = "button",
+                ["body"] = new Dictionary<string, object> { ["text"] = text },
+                ["action"] = new Dictionary<string, object>
+                {
+                    ["buttons"] = buttons
+                        .Select(b => new Dictionary<string, object>
+                        {
+                            ["type"] = "reply", ["reply"] = new Dictionary<string, object> { ["id"] = b.Id, ["title"] = b.Title },
+                        })
+                        .ToList(),
+                },
+            },
+        }, cancellationToken);
     }
 
     public async Task ShowTypingAsync(string messageId, CancellationToken cancellationToken = default)
@@ -90,6 +110,16 @@ public class WhatsAppCloudSender(HttpClient http, WhatsAppSettings settings, ILo
     private static string Shorten(string text)
     {
         return text.Length <= 500 ? text : text[..500];
+    }
+
+    private async Task SendMessageAsync(Dictionary<string, object> body, CancellationToken cancellationToken)
+    {
+        using var response = await PostAsync(body, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            var problem = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new WhatsAppException($"WhatsApp refused the message ({(int)response.StatusCode}): {Shorten(problem)}");
+        }
     }
 
     private async Task<HttpResponseMessage> PostAsync(Dictionary<string, object> body, CancellationToken cancellationToken)

@@ -200,6 +200,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IChatStore, ChatStore>();
         services.AddScoped<IChatService, ChatService>();
         services.AddScoped<ChatContext>();
+        services.AddScoped<IExpenseDraftStore, ExpenseDraftStore>();
+        services.AddScoped<IExpenseDraftService, ExpenseDraftService>();
 
         var whatsApp = configuration.GetSection(WhatsAppSettings.SectionName).Get<WhatsAppSettings>() ?? new WhatsAppSettings();
         services.AddSingleton(whatsApp);
@@ -226,6 +228,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<OverviewTools>();
         services.AddScoped<CalculatorTools>();
         services.AddScoped<CashFlowTools>();
+        services.AddScoped<DraftTools>();
 
         return services;
     }

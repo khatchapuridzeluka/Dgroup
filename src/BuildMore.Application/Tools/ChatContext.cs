@@ -9,6 +9,7 @@ public class ChatContext
 
     private readonly List<string> _tools = [];
     private readonly List<ChatLink> _links = [];
+    private readonly List<DraftInProgress> _drafts = [];
 
     public Guid ProjectId { get; private set; }
 
@@ -16,11 +17,16 @@ public class ChatContext
 
     public IReadOnlyList<ChatLink> Links => _links;
 
-    public void Begin(Guid projectId)
+    /// <summary>The conversation's drafts of expenses, also those already saved or discarded.</summary>
+    public IReadOnlyList<DraftInProgress> Drafts => _drafts;
+
+    public void Begin(Guid projectId, IEnumerable<DraftInProgress>? drafts = null)
     {
         ProjectId = projectId;
         _tools.Clear();
         _links.Clear();
+        _drafts.Clear();
+        _drafts.AddRange(drafts ?? []);
     }
 
     /// <summary>Counts a call; false once there were too many, so a confused model cannot go on calling tools for ever.</summary>
@@ -33,6 +39,19 @@ public class ChatContext
 
         _tools.Add(tool);
         return true;
+    }
+
+    public DraftInProgress AddDraft(ExpenseDraftValues values)
+    {
+        var draft = new DraftInProgress
+        {
+            Number = _drafts.Select(d => d.Number).DefaultIfEmpty().Max() + 1,
+            Values = values,
+            State = ExpenseDraftState.Open,
+            IsTouched = true,
+        };
+        _drafts.Add(draft);
+        return draft;
     }
 
     public void Link(string page, string? query = null)

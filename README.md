@@ -18,7 +18,7 @@ One line per page; [docs/FEATURES.md](docs/FEATURES.md) has the detail.
 | **History** (ისტორია) | Who added, changed or deleted what, with old and new values; brings deleted records back |
 | **Excel** (ექსელი) | Reads the company's workbook into a new project and shows first whether every total agrees; downloads the project as a workbook |
 | **Settings** (პარამეტრები) | The project's details, the reserve dollar rate, the expense categories |
-| **Assistant** (ასისტენტი) | A chat beside every page that answers questions about the project from its data, through read-only tools; it never works a number out itself, and links the pages its answer is based on. The same assistant answers on WhatsApp, to the numbers allowed |
+| **Assistant** (ასისტენტი) | A chat beside every page that answers questions about the project from its data, and writes down new expenses that are saved only when the person agrees; it never works a number out itself, and links the pages its answer is based on. The same assistant answers on WhatsApp, to the numbers allowed |
 
 `Ctrl+K` searches everything, `C` adds something from any page, the interface is Georgian with English as an option, and the user menu switches between three colour themes: light, night and Silvermoon.
 
@@ -138,7 +138,7 @@ docker compose restart app
 
 ### WhatsApp
 
-The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://silvermoon.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. A voice message is downloaded from Meta, turned into text by ElevenLabs Scribe (Georgian) and answered like a written question; the recording itself is not kept. Without `ELEVENLABS_API_KEY` the bot asks for a written question instead. Photos and other files are not read.
+The assistant also answers on WhatsApp, through Meta's WhatsApp Business Platform. Meta sends each message to `https://silvermoon.gradewise.ge/api/whatsapp/webhook`; the API checks Meta's signature, answers at once and queues the message; a background worker answers it with the same assistant and tools, as the person in `WhatsApp:Contacts`, and sends the answer back with links to the app. A number keeps one conversation until it has been quiet for 12 hours, or until it writes `ახალი`. A voice message is downloaded from Meta, turned into text by ElevenLabs Scribe (Georgian) and answered like a written question; the recording itself is not kept. Without `ELEVENLABS_API_KEY` the bot asks for a written question instead. Photos and other files are not read. An expense somebody asks to add comes back as a message with the buttons `თანხმობა` and `წაშლა`; a pressed button goes straight to the app, without a call of the language model.
 
 Setting it up, in test mode (free, no business verification, up to 5 numbers):
 
@@ -170,7 +170,7 @@ One-time setup:
 ## Data and privacy
 
 - On WhatsApp, the questions and answers, with the numbers and names they mention, also pass through Meta's servers, and voice messages through ElevenLabs. Only the numbers in `WhatsApp:Contacts` get an answer; messages from any other number are ignored and only logged by their last three digits.
-- The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses with their payers, units, and buyers' names with their payments. Phone numbers are never sent. The tools only read.
+- The assistant sends Anthropic what people write in the chat, the project's name and the date, and what its tools read: totals, expenses with their payers, units, and buyers' names with their payments. Phone numbers are never sent. The tools only read, except that they can write down an expense as a draft, which a person has to agree to.
 - The workbook has buyers' names and phone numbers. Everything in `data/` except its README is git-ignored; keep it that way.
 - **Sign-in:** every page and endpoint needs a Google account from `Auth:AllowedEmails`; only `/health`, the sign-in routes, the WhatsApp webhook and the privacy policy page `/privacy` are open. The history and the assistant record the signed-in name. There are no roles yet: everyone allowed can change everything.
 - The deployed database and the documents' files live only on the VM, in Docker volumes. Secrets live only in user-secrets locally and in `.env` on the VM; CI never sees them.

@@ -1,4 +1,5 @@
 using BuildMore.Application.Models;
+using BuildMore.Application.WhatsApp;
 
 namespace BuildMore.Application.Interfaces;
 
@@ -6,6 +7,9 @@ namespace BuildMore.Application.Interfaces;
 public interface IWhatsAppSender
 {
     Task SendTextAsync(string to, string text, CancellationToken cancellationToken = default);
+
+    /// <summary>Sends a text of at most 1,024 characters with one to three reply buttons under it.</summary>
+    Task SendButtonsAsync(string to, string text, IReadOnlyList<WhatsAppButton> buttons, CancellationToken cancellationToken = default);
 
     /// <summary>Marks the message as read and shows that an answer is being typed; a failure is only logged.</summary>
     Task ShowTypingAsync(string messageId, CancellationToken cancellationToken = default);

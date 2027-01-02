@@ -12,6 +12,9 @@ public interface IExpenseService
 
     Task<ExpenseResponse> AddAsync(Guid projectId, ExpenseRequest request, CancellationToken cancellationToken = default);
 
+    /// <summary>Adds an expense that was a draft, under the draft's ID.</summary>
+    Task<ExpenseResponse> AddDraftedAsync(Guid id, Guid projectId, ExpenseRequest request, CancellationToken cancellationToken = default);
+
     /// <summary>Reads rows copied from the workbook as expenses, without saving them.</summary>
     Task<PastedExpensesResponse> ReadPasteAsync(Guid projectId, PasteExpensesRequest request, CancellationToken cancellationToken = default);
 

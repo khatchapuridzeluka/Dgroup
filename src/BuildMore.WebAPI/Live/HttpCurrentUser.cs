@@ -13,10 +13,17 @@ public class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     private const int MaxNameLength = 80;
     private const int MaxClientLength = 64;
 
+    private string? _actingAs;
+
     public string Name
     {
         get
         {
+            if (_actingAs is not null)
+            {
+                return _actingAs;
+            }
+
             if (accessor.HttpContext is not { } context)
             {
                 return Program;
@@ -25,6 +32,11 @@ public class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
             var name = (context.User.FindFirstValue(ClaimTypes.Name) ?? context.User.FindFirstValue(ClaimTypes.Email) ?? "").Trim();
             return name.Length == 0 ? Unknown : name[..Math.Min(name.Length, MaxNameLength)];
         }
+    }
+
+    public void ActAs(string name)
+    {
+        _actingAs = name[..Math.Min(name.Length, MaxNameLength)];
     }
 
     public string? ClientId
